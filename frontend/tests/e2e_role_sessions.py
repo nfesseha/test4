@@ -63,6 +63,7 @@ def main():
         dialog = student.locator(".q-dialog")
         dialog.locator('input[type="file"]').set_input_files(str(SAMPLE_PROFILE_IMAGE))
         expect(dialog.get_by_role("status")).to_have_text(SAMPLE_PROFILE_IMAGE.name)
+        expect(dialog.get_by_role("img")).to_be_visible()
         expect(dialog.get_by_role("button", name="Confirm upload")).to_be_enabled()
         expect(dialog).to_be_visible()
         dialog.get_by_role("button", name="Cancel").click()
