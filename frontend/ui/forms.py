@@ -1,5 +1,6 @@
 """OpenAPI-driven forms and reusable form actions."""
 
+import base64
 import json
 from datetime import date, timedelta
 
@@ -96,20 +97,31 @@ JSON_ACCEPT = ".json,application/json"
 JSON_LIMIT = 1024 * 1024
 
 
-def file_picker(label, accept, limit, on_select):
+def file_picker(label, accept, limit, on_select, *, image_preview=False):
     """Stage a file in the form until the user confirms the action."""
-    with ui.column().classes("w-full gap-1"):
+    with ui.column().classes("w-full gap-2"):
         selected = ui.label("No file selected").classes("profile-help").props('role="status"')
+        preview = ui.image().classes("w-full max-w-sm max-h-64 object-contain rounded-lg")
+        preview.set_visibility(False)
 
         def select_file(event):
-            on_select((event.name, event.content.read(), event.type or "application/octet-stream"))
+            content = event.content.read()
+            content_type = event.type or "application/octet-stream"
+            on_select((event.name, content, content_type))
             selected.set_text(event.name)
+            if image_preview and content_type.startswith("image/"):
+                encoded = base64.b64encode(content).decode("ascii")
+                preview.set_source(f"data:{content_type};base64,{encoded}")
+                preview.set_visibility(True)
+            else:
+                preview.set_visibility(False)
             picker.reset()
             clear.set_visibility(True)
 
         def clear_file():
             on_select(None)
             selected.set_text("No file selected")
+            preview.set_visibility(False)
             clear.set_visibility(False)
 
         picker = ui.upload(
@@ -118,8 +130,6 @@ def file_picker(label, accept, limit, on_select):
         ).props(f'accept="{accept}" hide-upload-btn').classes("w-full")
         clear = ui.button("Clear selection", on_click=clear_file).props("flat dense no-caps")
         clear.set_visibility(False)
-
-
 def specifications_from_file(file):
     if not file:
         return None
@@ -171,7 +181,10 @@ def confirm_file_upload(path, title, *, accept, limit, help_text, field="photo",
                     if hasattr(result, "__await__"):
                         await result
 
-        file_picker("Choose a file", accept, limit, stage)
+        file_picker(
+            "Choose a file", accept, limit, stage,
+            image_preview=accept == IMAGE_ACCEPT,
+        )
         with ui.row().classes("w-full justify-end gap-2"):
             cancel = ui.button("Cancel", on_click=dialog.close).props("flat no-caps")
             confirm = ui.button("Confirm upload", icon="upload", on_click=submit).props("unelevated no-caps")
