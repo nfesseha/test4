@@ -21,62 +21,43 @@ The backend owns authentication, authorization, validation, booking rules, and p
 - Python 3.11+ for the backend
 - Python 3.13 for the frontend
 
-## First-time setup
+## Run the demo
+
+Clone the project, then start the backend and frontend in separate terminals.
 
 ```bash
-git clone --branch full-stack-ui-overhaul https://github.com/nfesseha/University-Labratory-Equiment-Booking-System.git
-cd University-Labratory-Equiment-Booking-System
-cp backend/.env.example backend/.env
-# Edit backend/.env and set your own SECRET_KEY and MANAGER_SETUP_SECRET
-uv sync --project backend
-uv sync --project frontend
+git clone https://github.com/nfesseha/test4.git
+cd test4
 ```
 
-Copy `backend/.env.example` to `backend/.env` and set your own `SECRET_KEY` and `MANAGER_SETUP_SECRET`. Keep both values private and do not commit `.env` or database files. The JWT key stays stable across backend restarts, so existing sessions remain valid.
-
-## Run the application
-
-Open separate terminals from the repository root.
-
-**1. Start the backend**
+**Backend**
 
 ```bash
 cd backend
 uv run uvicorn app.main:app --reload
 ```
 
-**2. Populate sample data**
+The first start copies the bundled SQLite demo to `backend/booking.db`. The app opens with 24,300 equipment units, demo accounts, and sample booking history. Existing local databases are reused.
 
-In another terminal:
+**Frontend**
 
-```bash
-cd backend
-uv run python ingest.py
-```
-
-On an empty database, the importer creates the default manager and imports the sample data without prompting. On later runs, it asks for the existing manager's credentials. It uses the running API and does not start another server.
-
-**Default manager account**
-
-| Field | Value |
-|---|---|
-| Name | Alex Morgan |
-| Email | `manager@demo.example` |
-| Password | `ManagerPass123!` |
-| Employee number | `MGR-2026-001` |
-
-This is a local demonstration account. Change its password after the first sign-in.
-
-**3. Start the frontend**
+In another terminal, from the repository root:
 
 ```bash
 cd frontend
 uv run python main.py
 ```
 
-Frontend: http://127.0.0.1:8080  
-Backend: http://127.0.0.1:8000  
-API documentation: http://127.0.0.1:8000/docs
+Open [LabReserve](http://127.0.0.1:8080/). The [API documentation](http://127.0.0.1:8000/docs) is also available locally.
+
+| Demo role | Email | Password |
+|---|---|---|
+| Manager | `manager@demo.example` | `ManagerPass123!` |
+| Student | `hannah.mueller@student.demo.example` | `HSBIDemo!2026` |
+| Laboratory technician | `anna.mueller@lab.demo.example` | `HSBIDemo!2026` |
+| Maintenance technician | `lea.mueller@maintenance.demo.example` | `HSBIDemo!2026` |
+
+For custom database and authentication settings, see the [backend configuration](backend/README.md#requirements-and-configuration).
 
 ## Tests
 
@@ -89,11 +70,11 @@ See [docs/acceptance-checklist.md](docs/acceptance-checklist.md) for role-by-rol
 
 ## Sample data
 
-Sample CSV/JSON files and pictures are stored in `backend/sample_datas/`. `ingest.py` imports records through the normal API endpoints. The one-time setup secret authorizes only the initial manager creation; all subsequent sample-data creation uses that manager's normal authorization.
+The SQLite snapshot, source CSV/JSON files, and pictures are stored in [backend/sample_datas](backend/sample_datas/). The importer is available for explicitly configured databases.
 
 ## Development rules
 
-- Do not commit SQLite databases, local environment files, virtual environments, caches, or generated NiceGUI state.
+- Keep working databases, local environment files, virtual environments, caches, and NiceGUI state out of version control. The synthetic demo snapshot is the shared fixture.
 - Keep `ingest.py` as the sample-data importer.
 - Keep backend business rules and authorization in FastAPI.
 - Keep frontend API access in `frontend/ui/api.py`.

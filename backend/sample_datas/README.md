@@ -2,6 +2,10 @@
 
 This directory contains a large synthetic university laboratory demonstration dataset for LabReserve. It exercises catalogue browsing, inventory quantities, laboratory filters, reservations, returns, damage reports and maintenance workflows. It is not an official HSBI inventory.
 
+## SQLite snapshot
+
+`demo.sqlite3` is the published synthetic snapshot. On first run, the default backend copies it to `backend/booking.db`. The snapshot references the pictures in this directory and includes a completed loan and repair, a fine, and an approved restock example. The CSV and JSON files remain the source demo catalogue.
+
 ## Dataset size
 
 | File | Records | Purpose |

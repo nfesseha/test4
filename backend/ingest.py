@@ -248,10 +248,6 @@ def main(manager_email=None, manager_password=None):
         request("POST", f"/loans/{loan['loan_id']}/return", manager_token, {
             "return_condition": "damaged", "notes": "Sample damage reported during equipment return."
         })
-        request("POST", "/fines", manager_token, {
-            "loan_id": loan["loan_id"], "type": "damage", "amount": 5.0,
-            "reason": "Demonstration damage charge."
-        })
 
     repair_tickets = request("GET", "/repair-tickets", manager_token)
     ticket = next((item for item in repair_tickets

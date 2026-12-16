@@ -45,7 +45,7 @@ jobs:
         working-directory: frontend
 
   sample-data:
-    name: Fresh database population and import
+    name: Bundled demo startup and browser checks
     runs-on: ubuntu-latest
     env:
       SECRET_KEY: ci-test-secret
@@ -60,8 +60,9 @@ jobs:
       - name: Install backend dependencies
         run: uv sync --frozen
         working-directory: backend
-      - name: Start backend
+      - name: Start backend with the bundled demo
         run: |
+          test ! -e booking.db
           uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/labreserve-api.log 2>&1 &
           for attempt in $(seq 1 45); do
             if curl --silent --fail http://127.0.0.1:8000/setup/status > /dev/null; then
@@ -72,58 +73,26 @@ jobs:
           cat /tmp/labreserve-api.log
           exit 1
         working-directory: backend
-      - name: Populate a fresh database
-        run: uv run python ingest.py
-        working-directory: backend
-      - name: Verify imported workflows and rerun population
+      - name: Verify the demo through the API
         run: |
+          test -f booking.db
           uv run python - <<'PY'
           import httpx
 
           with httpx.Client(base_url="http://127.0.0.1:8000", timeout=30) as client:
-              login = client.post("/auth/login", json={
+              manager = client.post("/auth/login", json={
                   "email": "manager@demo.example",
                   "password": "ManagerPass123!",
-              })
-              assert login.status_code == 200, login.text
-              headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
-
-              expected = {
-                  "/categories": 20,
-                  "/laboratories": 6,
-                  "/study-programs": 20,
-                  "/equipment-types": 81,
-                  "/equipment-units": 243,
-                  "/students": 80,
-                  "/reservations": 1,
-                  "/loans": 1,
-                  "/fines": 1,
-                  "/repair-tickets": 1,
-                  "/restock-requests": 1,
-              }
-              for path, count in expected.items():
-                  response = client.get(path, headers=headers)
-                  assert response.status_code == 200, f"{path}: {response.text}"
-                  actual = len(response.json())
-                  assert actual == count, f"{path}: expected {count}, got {actual}"
-
-              users = client.get("/users", headers=headers)
-              assert users.status_code == 200, users.text
-              assert len(users.json()) == 97  # one manager + 96 sample accounts
-          PY
-          printf '%s\n' 'manager@demo.example' 'ManagerPass123!' | uv run python ingest.py
-          uv run python - <<'PY'
-          import httpx
-
-          with httpx.Client(base_url="http://127.0.0.1:8000", timeout=30) as client:
-              session = client.post("/auth/login", json={
-                  "email": "manager@demo.example",
-                  "password": "ManagerPass123!",
-              }).json()
-              headers = {"Authorization": f"Bearer {session['access_token']}"}
+              }).raise_for_status().json()
+              headers = {"Authorization": f"Bearer {manager['access_token']}"}
+              dashboard = client.get("/dashboard/summary", headers=headers).raise_for_status().json()
+              assert dashboard["metrics"]["equipment"] == 24_300
               for path, count in {
-                  "/equipment-types": 81,
-                  "/equipment-units": 243,
+                  "/categories": 22,
+                  "/laboratories": 26,
+                  "/study-programs": 20,
+                  "/equipment-types": 135,
+                  "/users": 97,
                   "/students": 80,
                   "/reservations": 1,
                   "/loans": 1,
@@ -131,9 +100,26 @@ jobs:
                   "/repair-tickets": 1,
                   "/restock-requests": 1,
               }.items():
-                  response = client.get(path, headers=headers)
-                  assert response.status_code == 200, f"{path}: {response.text}"
-                  assert len(response.json()) == count, f"{path} was not idempotent"
+                  items = client.get(path, headers=headers).raise_for_status().json()
+                  assert len(items) == count, f"{path}: expected {count}, got {len(items)}"
+
+              catalogue = client.get("/equipment-catalogue", params={"limit": 1}, headers=headers)
+              page = catalogue.raise_for_status().json()
+              assert len(page["items"]) == 1 and page["has_more"]
+              equipment_photo = page["items"][0]["image_path"]
+
+              student = client.post("/auth/login", json={
+                  "email": "hannah.mueller@student.demo.example",
+                  "password": "HSBIDemo!2026",
+              }).raise_for_status().json()
+              profile = client.get("/profile", headers={
+                  "Authorization": f"Bearer {student['access_token']}",
+              }).raise_for_status().json()
+              assert profile["role"] == "student"
+
+              for photo in (equipment_photo, profile["details"]["photo_path"]):
+                  assert photo.startswith("/demo-media/")
+                  assert client.get(photo).raise_for_status().headers["content-type"] == "image/png"
           PY
         working-directory: backend
       - name: Install frontend runtime
@@ -145,7 +131,7 @@ jobs:
         run: |
           PORT=8080 API_URL=http://127.0.0.1:8000 uv run --python 3.13 python main.py > /tmp/labreserve-frontend.log 2>&1 &
           for attempt in $(seq 1 45); do
-            if curl --silent --fail http://127.0.0.1:8080 > /dev/null; then
+            if curl --silent --fail http://127.0.0.1:8080/workspace-media/labreserve-logo-inverse.svg > /dev/null; then
               exit 0
             fi
             sleep 1

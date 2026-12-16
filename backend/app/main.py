@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Request
@@ -8,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
+from app.config import BACKEND_DIR
 from app.database import Base, engine
 from app import models
 from app.routers import as_utc, router
@@ -143,12 +143,15 @@ if engine.dialect.name == "sqlite":
         install_integrity_triggers(connection)
         install_read_indexes(connection)
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
+UPLOAD_DIR = BACKEND_DIR / "uploads"
+DEMO_PICTURES = BACKEND_DIR / "sample_datas" / "pictures"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="University Laboratory Equipment Booking API", version="1.0.0")
 app.include_router(router)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+if DEMO_PICTURES.is_dir():
+    app.mount("/demo-media", StaticFiles(directory=DEMO_PICTURES), name="demo-media")
 
 
 @app.exception_handler(IntegrityError)
