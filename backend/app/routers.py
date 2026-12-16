@@ -315,6 +315,23 @@ def upload_profile_photo(photo: UploadFile = File(...), db: Session = Depends(ge
     return {"photo_path": profile.photo_path}
 
 
+@router.post("/users/{user_id}/photo")
+def upload_user_photo(user_id: int, photo: UploadFile = File(...), db: Session = Depends(get_db),
+                      _=Depends(allow_roles("manager"))):
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    tables = {"student": Student, "laboratory_technician": LaboratoryTechnician,
+              "maintenance_technician": MaintenanceTechnician, "manager": Manager}
+    table = tables.get(user.role)
+    profile = db.scalar(select(table).where(table.user_id == user_id)) if table else None
+    if not profile:
+        raise HTTPException(404, "User profile not found")
+    profile.photo_path = save_image(photo, PROFILE_UPLOAD_DIR)
+    db.commit()
+    return {"photo_path": profile.photo_path}
+
+
 @router.post("/users")
 def create_user(data: UserCreate, db: Session = Depends(get_db),
                 actor: User = Depends(allow_roles("manager"))):
