@@ -9,7 +9,7 @@ from nicegui import ui
 from .api import call, headers, is_role
 from .components import empty_state, equipment_media, heading, status_pill
 from .navigation import pages
-from .pages import attach_equipment_details, record_cards
+from .pages import record_cards
 
 
 def metric(label, icon, value, on_click):
@@ -131,10 +131,6 @@ async def dashboard(open_page, first_name=None):
                     previews = current[:3] if not student else (current or queue)[:3]
                     icon, path, _, actions = available[queue_page]
                     if previews:
-                        if not maintenance:
-                            type_ok, equipment_types = await call("GET", "/equipment-types", quiet=True)
-                            if type_ok:
-                                attach_equipment_details(previews, inventory, equipment_types or [])
                         record_cards(previews, path, icon, actions, dashboard.refresh)
                     else:
                         empty_state("event_available" if not maintenance else "verified", "You're all caught up",
