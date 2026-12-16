@@ -160,6 +160,22 @@ body, .q-field, .q-btn, .q-table {
     gap: 12px;
     padding: 17px;
 }
+.collection-grid-large {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: 20px;
+}
+.collection-grid-large .record-card {
+    min-height: 270px;
+    gap: 14px;
+    padding: 21px;
+}
+.collection-grid-large .record-title { font-size: 17px; }
+.collection-grid-large .record-meta { font-size: 13px; }
+.collection-grid-large .record-icon { flex-basis: 44px; width: 44px; height: 44px; }
+.collection-grid-large .record-card > .catalogue-media {
+    width: calc(100% + 42px);
+    margin: -21px -21px 0;
+}
 .record-title {
     color: var(--lr-ink);
     font-size: 15px;
@@ -168,6 +184,32 @@ body, .q-field, .q-btn, .q-table {
     overflow-wrap: anywhere;
 }
 .record-summary { overflow-wrap: anywhere; }
+.student-history { margin-top: 18px; }
+.student-history .q-expansion-item {
+    overflow: hidden;
+    background: #f7f8f9;
+    border: 1px solid var(--lr-line);
+    border-radius: 7px;
+}
+.student-history .q-expansion-item__container > .q-item {
+    min-height: 54px;
+    padding: 10px 16px;
+    color: var(--lr-ink);
+    font-weight: 650;
+}
+.student-history .q-expansion-item__content { padding: 4px 14px 14px; }
+.history-record {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 16px;
+    margin-top: 9px;
+    background: #ffffff;
+    border: 1px solid var(--lr-line);
+    border-radius: 6px;
+}
+.history-record-title { color: var(--lr-ink); font-size: 14px; font-weight: 650; }
 .record-footer {
     display: flex;
     align-items: center;
