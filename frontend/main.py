@@ -26,6 +26,7 @@ if media.is_dir():
 @ui.page("/")
 async def index(request: Request, qr: str | None = None):
     ui.add_head_html(f"<style>{STYLE}</style>")
+    ui.colors(primary="#216455")
 
     with ui.row().classes("fixed inset-0 items-center justify-center gap-3") as loading:
         ui.spinner("dots", size="2em")
@@ -119,14 +120,14 @@ async def index(request: Request, qr: str | None = None):
                 ui.label(role).classes("app-role")
             ui.button(icon="logout", on_click=sign_out_dialog.open).props('flat round aria-label="Sign out"').tooltip("Sign out")
 
-    with ui.left_drawer().props(":breakpoint=900 :width=252").classes("app-drawer") as drawer:
+    with ui.left_drawer(bordered=True).props(":breakpoint=900 :width=236").classes("app-drawer") as drawer:
         with ui.element("div").classes("brand"):
-            ui.image("/workspace-media/labreserve-logo-inverse.svg").classes("brand-logo").props(
+            ui.image("/workspace-media/labreserve-logo.svg").classes("brand-logo").props(
                 'alt="LabReserve — University laboratories"'
             )
 
         async def navigate(page):
-            if await ui.run_javascript("window.innerWidth < 900"):
+            if await ui.run_javascript("window.matchMedia('(max-width: 900px)').matches"):
                 drawer.hide()
             open_page(page)
 
@@ -146,7 +147,7 @@ async def index(request: Request, qr: str | None = None):
                 ("Operations", ("Repairs", "Restocking")),
                 ("Directory", ("Laboratories", "Categories", "Study programs", "Students", "Users", "Audit log")),
             )
-        with ui.element("nav").props('aria-label="Main navigation"'):
+        with ui.element("nav").classes("sidebar-nav").props('aria-label="Main navigation"'):
             for title, names in groups:
                 visible = [name for name in names if name == "Dashboard" or name in available]
                 if visible:
