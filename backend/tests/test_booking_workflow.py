@@ -126,8 +126,14 @@ def test_damage_return_repair_fine_and_restock_keep_related_records_consistent(b
     client.patch(f"/repair-tickets/{ticket}/approve", headers=headers[2]).raise_for_status()
     assert client.get("/equipment-units/1", headers=headers[2]).json()["status"] == "available"
 
-    fine = client.post("/fines", headers=headers[2], json={"loan_id": loan, "type": "damage", "amount": 5}).json()["fine_id"]
-    assert client.get("/fines", headers=headers[4]).json()[0]["equipment_name"] == "Oscilloscope"
+    fines = client.get("/fines", headers=headers[4]).json()
+    assert len(fines) == 1
+    fine = fines[0]["fine_id"]
+    assert fines[0]["amount"] == 15.0
+    assert fines[0]["type"] == "damage"
+    assert fines[0]["equipment_name"] == "Oscilloscope"
+    assert returned.json()["fines_created"] == [{"fine_id": fine, "type": "damage", "amount": 15.0}]
+    assert client.post("/fines", headers=headers[2], json={"loan_id": loan, "type": "damage", "amount": 5}).status_code == 405
     history = client.get("/students/40/history", headers=headers[1])
     assert history.status_code == 200
     assert history.json()["reservations"][0]["equipment_name"] == "Oscilloscope"
@@ -154,6 +160,31 @@ def test_damage_return_repair_fine_and_restock_keep_related_records_consistent(b
     after = len(client.get("/equipment-units", headers=headers[1]).json())
     assert after == before + 2
     assert client.patch(f"/restock-requests/{key}/fulfill", headers=headers[1]).status_code == 400
+
+
+def test_late_return_creates_a_two_euro_per_day_fine(booking_client, monkeypatch):
+    client, headers = booking_client
+    today = campus_today()
+    booking = client.post("/reservations", headers=headers[4], json={
+        "unit_id": 1,
+        "pickup_date": today.isoformat(),
+        "planned_return_at": (today + timedelta(days=3)).isoformat(),
+    }).json()["reservation_id"]
+    client.patch(
+        f"/reservations/{booking}/decision", headers=headers[2], params={"decision": "approved"}
+    ).raise_for_status()
+    loan = client.post(f"/loans/issue/{booking}", headers=headers[2]).json()["loan_id"]
+
+    monkeypatch.setattr("app.routers.campus_today", lambda: today + timedelta(days=5))
+    returned = client.post(
+        f"/loans/{loan}/return", headers=headers[2], json={"return_condition": "good"}
+    )
+    assert returned.status_code == 200, returned.text
+    assert returned.json()["fines_created"][0]["type"] == "late_return"
+    assert returned.json()["fines_created"][0]["amount"] == 4.0
+    fine = client.get("/fines", headers=headers[4]).json()[0]
+    assert fine["amount"] == 4.0
+    assert fine["reason"] == "Returned 2 day(s) late (€2.00 per day)"
 
 
 def test_role_permissions_match_their_workflows(booking_client):
