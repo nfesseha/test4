@@ -14,7 +14,7 @@ from .forms import form
 RECORDS = {
     "/reservations": ("event", "Reservation", "Track pickup dates and review equipment requests.", "New reservation"),
     "/loans": ("swap_horiz", "Loan", "Track borrowed equipment, due dates and returns.", None),
-    "/fines": ("payments", "Fine", "Review fees and their payment status.", "Add fine"),
+    "/fines": ("payments", "Fine", "Review fees created automatically when equipment is returned late or damaged.", None),
     "/repair-tickets": ("build", "Repair ticket", "Follow damage reports from inspection to resolution.", "Report damage"),
     "/restock-requests": ("inventory_2", "Restock request", "Review inventory requests and decisions.", "Request stock"),
 }
@@ -106,7 +106,8 @@ def record_cards(rows, path, icon, actions, refresh):
                 ui.button("Close", on_click=dialog.close).props("flat no-caps")
         dialog.open()
 
-    with ui.element("div").classes("collection-grid"):
+    grid_class = "collection-grid collection-grid-large" if path in ("/reservations", "/loans", "/fines") else "collection-grid"
+    with ui.element("div").classes(grid_class):
         for record in rows:
             row = {**record, "id": pk(record, path)}
             status = record_status(row, path)
@@ -131,7 +132,7 @@ def record_cards(rows, path, icon, actions, refresh):
                 if metadata:
                     ui.label(metadata).classes("record-meta")
                 with ui.column().classes("gap-1 w-full"):
-                    summary_fields = fields[1:5] if path == "/reservations" else fields[:2]
+                    summary_fields = fields[1:5] if path == "/reservations" else fields[:3] if path == "/fines" else fields[:2]
                     for label, value in summary_fields:
                         if value is not None:
                             ui.label(f"{label} · {value}").classes("record-meta record-summary")
