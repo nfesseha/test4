@@ -102,33 +102,36 @@ async def directory_page(title, path, create, actions):
                     reservations = history.get("reservations", [])
                     loans = history.get("loans", [])
                     fines = history.get("fines", [])
-                    with ui.expansion(f"Reservations · {len(reservations)}", icon="event"):
-                        if not reservations:
-                            ui.label("No reservation history.")
-                        for item in reservations:
-                            ui.label(
-                                f"{item.get('equipment_name', 'Equipment')} · "
-                                f"{label(item.get('status', 'unknown'))} · "
-                                f"Pickup {item.get('pickup_date', '—')}"
-                            )
-                    with ui.expansion(f"Loans · {len(loans)}", icon="swap_horiz"):
-                        if not loans:
-                            ui.label("No loan history.")
-                        for item in loans:
-                            state = "Returned" if item.get("returned_at") else "On loan"
-                            ui.label(
-                                f"{item.get('equipment_name', 'Equipment')} · {state} · "
-                                f"Due {item.get('due_at', '—')}"
-                            )
-                    with ui.expansion(f"Fines · {len(fines)}", icon="payments"):
-                        if not fines:
-                            ui.label("No fines.")
-                        for item in fines:
-                            state = "Waived" if item.get("waived_at") else "Paid" if item.get("paid_at") else "Unpaid"
-                            ui.label(
-                                f"€{item.get('amount', 0):,.2f} · "
-                                f"{label(item.get('type', 'fine'))} · {state}"
-                            )
+                    with ui.column().classes("student-history w-full gap-3"):
+                        with ui.expansion(f"Reservations · {len(reservations)}", icon="event"):
+                            if not reservations:
+                                ui.label("No reservation history.").classes("profile-help")
+                            for item in reservations:
+                                with ui.element("article").classes("history-record"):
+                                    with ui.row().classes("w-full items-center justify-between"):
+                                        ui.label(item.get("equipment_name", "Equipment")).classes("history-record-title")
+                                        status_pill(label(item.get("status", "unknown")).lower())
+                                    ui.label(f"Pickup · {item.get('pickup_date', '—')}  |  Return · {item.get('planned_return_at', '—')}").classes("record-meta")
+                        with ui.expansion(f"Loans · {len(loans)}", icon="swap_horiz"):
+                            if not loans:
+                                ui.label("No loan history.").classes("profile-help")
+                            for item in loans:
+                                state = "Returned" if item.get("returned_at") else "On loan"
+                                with ui.element("article").classes("history-record"):
+                                    with ui.row().classes("w-full items-center justify-between"):
+                                        ui.label(item.get("equipment_name", "Equipment")).classes("history-record-title")
+                                        status_pill("returned" if item.get("returned_at") else "on_loan")
+                                    ui.label(f"Due · {item.get('due_at', '—')}  |  Returned · {item.get('returned_at', 'Not yet returned')}").classes("record-meta")
+                        with ui.expansion(f"Fines · {len(fines)}", icon="payments"):
+                            if not fines:
+                                ui.label("No fines.").classes("profile-help")
+                            for item in fines:
+                                state = "Waived" if item.get("waived_at") else "Paid" if item.get("paid_at") else "Unpaid"
+                                with ui.element("article").classes("history-record"):
+                                    with ui.row().classes("w-full items-center justify-between"):
+                                        ui.label(f"€{item.get('amount', 0):,.2f}").classes("history-record-title")
+                                        status_pill(state.lower())
+                                    ui.label(f"{label(item.get('type', 'fine'))}  |  {item.get('reason') or 'No additional details'}").classes("record-meta")
             elif description:
                 ui.label(description).classes("profile-help")
 
