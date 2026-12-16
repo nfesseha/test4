@@ -26,7 +26,7 @@ from app.models import (
 )
 from app.read_models import equipment_type_query, named_detail, named_records, with_record_names
 from app.schemas import (
-    CategoryCreate, DamageReportInput, EquipmentTypeCreate, EquipmentUnitCreate, EquipmentUnitUpdate, FineCreate,
+    CategoryCreate, DamageReportInput, EquipmentTypeCreate, EquipmentUnitCreate, EquipmentUnitUpdate,
     LaboratoryCreate, Login, PasswordChange, RepairCreate, ReservationCreate,
     RestockCreate, ReturnInput, StudyProgramCreate, UserCreate, UserUpdate,
 )
@@ -879,6 +879,7 @@ def return_loan(loan_id: int, data: ReturnInput, db: Session = Depends(get_db),
     loan.return_condition = data.return_condition; loan.notes = data.notes
     unit = db.get(EquipmentUnit, loan.unit_id)
     existing_ticket = open_repair(db, unit.unit_id)
+    created_fines = []
     if data.return_condition == "damaged":
         unit.status = "in_repair"; unit.condition = "worn"
         if not existing_ticket:
@@ -886,26 +887,38 @@ def return_loan(loan_id: int, data: ReturnInput, db: Session = Depends(get_db),
                                   damage_description=data.notes or "Damage reported during return",
                                   reported_by_user_id=actor.user_id)
             db.add(ticket)
+        damage_fine = Fine(
+            loan_id=loan.loan_id, type="damage", amount=15.00,
+            reason="Equipment was returned damaged",
+        )
+        db.add(damage_fine)
+        db.flush()
+        created_fines.append({"fine_id": damage_fine.fine_id, "type": "damage", "amount": 15.00})
     elif existing_ticket:
         # A student may already have reported damage before returning the item.
         unit.status = "in_repair"
     else:
         unit.status = "out_of_service" if unit.deleted_at else "available"
+
+    late_days = max(0, (campus_today() - loan.due_at).days)
+    if late_days:
+        late_amount = float(late_days * 2)
+        late_fine = Fine(
+            loan_id=loan.loan_id, type="late_return", amount=late_amount,
+            reason=f"Returned {late_days} day(s) late (€2.00 per day)",
+        )
+        db.add(late_fine)
+        db.flush()
+        created_fines.append({"fine_id": late_fine.fine_id, "type": "late_return", "amount": late_amount})
+
     log(db, actor, "return", "loan", loan_id, {
         **loan_audit_details(db, loan),
         "returned_at": loan.returned_at.isoformat(),
         "return_condition": loan.return_condition,
+        "fines_created": created_fines,
     })
     db.commit()
-    return {"message": "Return recorded", "equipment_status": unit.status}
-
-
-@router.post("/fines")
-def create_fine(data: FineCreate, db: Session = Depends(get_db),
-                actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
-    if not db.get(Loan, data.loan_id): raise HTTPException(404, "Loan not found")
-    item = Fine(**data.model_dump()); db.add(item); db.flush()
-    log(db, actor, "create", "fine", item.fine_id); db.commit(); return item
+    return {"message": "Return recorded", "equipment_status": unit.status, "fines_created": created_fines}
 
 
 @router.get("/fines")
