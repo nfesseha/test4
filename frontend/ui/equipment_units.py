@@ -592,7 +592,7 @@ async def equipment_units_page(
             )
             if query and query not in " ".join(str(value) for value in searchable if value).casefold():
                 continue
-            matching_types.append((equipment, group))
+            matching_types.append((equipment, filtered_group if student else group))
 
         if not matching_types:
             empty_state("science", "No equipment matches", "Try adjusting the search or filters." if equipment_types else "Added equipment will appear here.")
