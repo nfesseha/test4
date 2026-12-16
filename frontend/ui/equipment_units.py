@@ -326,13 +326,13 @@ async def equipment_units_page(
     selected_filters = {
         "category": [],
         "laboratory": [],
-        "status": [initial_status] if initial_status and not student else [],
+        "status": [initial_status] if initial_status else [],
     }
 
     with ui.column().classes("equipment-filters w-full"):
         with ui.row().classes("equipment-toolbar items-center"):
             search = ui.input(
-                "Search equipment" if student else "Search name, model or equipment ID"
+                "Search equipment name or ID" if student else "Search name, model or equipment ID"
             ).props("outlined dense clearable debounce=160").classes("flex-1")
             sort = None if student else ui.select(
                 {"name": "Name", "location": "Storage location", "status": "Status"}, value="name", label="Sort by",
@@ -351,8 +351,6 @@ async def equipment_units_page(
 
         @ui.refreshable
         def filter_panel():
-            if student:
-                return
             categories = sorted({item.get("category_name") for item in equipment_types if item.get("category_name")})
             laboratories_available = sorted({entry[1] for entry in entries if entry[1]})
             status_values = sorted(
@@ -364,7 +362,7 @@ async def equipment_units_page(
                 for key, label_text, options in (
                     ("category", "Category", categories),
                     ("laboratory", "Laboratory", laboratories_available),
-                    ("status", "Status", status_values),
+                    ("status", "Availability" if student else "Status", status_values),
                 ):
                     selector = ui.select(
                         options, label=label_text, multiple=True,
