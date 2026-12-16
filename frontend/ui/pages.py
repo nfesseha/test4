@@ -1,7 +1,6 @@
 """Clickable collections for reservations, loans, fines, repairs and restocking."""
 
-from asyncio import gather
-from datetime import date
+from datetime import date, datetime
 
 from nicegui import ui
 
@@ -20,21 +19,18 @@ RECORDS = {
 }
 
 
-
-def attach_equipment_details(rows, units, equipment_types):
-    """Add the equipment type name and photo to reservation/loan records."""
-    unit_by_id = {row.get("unit_id"): row for row in units if row.get("unit_id") is not None}
-    type_by_id = {row.get("type_id"): row for row in equipment_types if row.get("type_id") is not None}
-    for row in rows:
-        unit = unit_by_id.get(row.get("unit_id"))
-        equipment_type = type_by_id.get(unit.get("type_id")) if unit else None
-        if equipment_type:
-            row["equipment_name"] = equipment_type.get("name") or row.get("equipment_name")
-            row["equipment_image_path"] = equipment_type.get("image_path")
-
-
 def calendar(value):
-    return date.fromisoformat(value).strftime("%d %b %Y") if value else None
+    """Format API date values whether they arrive as dates or ISO timestamps."""
+    if not value:
+        return None
+    if isinstance(value, datetime):
+        return value.strftime("%d %b %Y")
+    if isinstance(value, date):
+        return value.strftime("%d %b %Y")
+    try:
+        return date.fromisoformat(str(value)[:10]).strftime("%d %b %Y")
+    except ValueError:
+        return str(value)
 
 
 def record_status(row, path):
@@ -154,14 +150,6 @@ async def list_view(name, path, create, actions, *, initial_status=None):
         if not ok or not isinstance(rows, list):
             empty_state("sync_problem", f"{name} could not be loaded", "Use Refresh to try again.")
             return
-
-        if path in ("/reservations", "/loans"):
-            unit_result, type_result = await gather(
-                call("GET", "/equipment-units", quiet=True),
-                call("GET", "/equipment-types", quiet=True),
-            )
-            if unit_result[0] and type_result[0]:
-                attach_equipment_details(rows, unit_result[1] or [], type_result[1] or [])
 
         with ui.row().classes("equipment-toolbar items-center"):
             search = ui.input(
