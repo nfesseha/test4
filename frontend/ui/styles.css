@@ -27,6 +27,8 @@ body, .q-field, .q-btn, .q-table {
     box-shadow: none;
 }
 .header-page { color: #303943; font-size: 15px; font-weight: 600; }
+.app-header-logo { display: block; width: 142px; height: auto; flex: 0 0 auto; }
+.header-divider { width: 1px; height: 28px; background: var(--lr-line); }
 .app-account-name { color: #303943; font-size: 13px; font-weight: 600; }
 .app-role { color: #737d87; font-size: 11px; }
 .header-avatar { color: #405f77; background: #e8eef3; font-weight: 600; }
@@ -388,6 +390,8 @@ body, .q-field, .q-btn, .q-table {
 }
 @media (max-width: 640px) {
     .q-header.app-header { min-height: 58px; padding: 0 12px; }
+    .app-header-logo { width: 108px; }
+    .header-divider, .header-page { display: none; }
     .app-account-name { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .app-role { display: none; }
     .workspace { padding: 20px 14px 30px; gap: 18px; }
