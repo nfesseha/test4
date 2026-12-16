@@ -306,3 +306,102 @@ def test_student_profile_photo_upload_persists_the_new_path(booking_client, monk
     profile = client.get("/profile", headers=headers[4]).json()
     assert profile["details"]["photo_path"] == photo_path
     assert (tmp_path / "profiles" / Path(photo_path).name).is_file()
+
+
+def test_paginated_inventory_filters_and_dashboard_preserve_student_scope(booking_client):
+    client, headers = booking_client
+    manager, ada, sam = headers[1], headers[4], headers[5]
+    second_lab = client.post("/laboratories", headers=manager, json={"name": "Second Lab"}).raise_for_status().json()
+    lab_id = second_lab["laboratory_id"]
+    second_unit = client.post("/equipment-units", headers=manager, json={
+        "type_id": 1, "laboratory_id": lab_id, "storage_location": "Shelf B",
+    }).raise_for_status().json()["unit_id"]
+
+    legacy = client.get("/equipment-units", headers=manager).raise_for_status().json()
+    first = client.get("/equipment-units", headers=manager, params={"limit": 1}).raise_for_status().json()
+    second = client.get("/equipment-units", headers=manager, params={"limit": 1, "offset": 1}).raise_for_status().json()
+    assert first["items"] + second["items"] == legacy
+    assert (first["has_more"], second["has_more"]) == (True, False)
+    assert client.get("/equipment-units", headers=manager, params={"limit": 101}).status_code == 422
+
+    catalogue = {"laboratory_id": lab_id, "unit_status": "available", "q": "OSC"}
+    student_item = client.get("/equipment-catalogue", headers=ada, params=catalogue).raise_for_status().json()["items"][0]
+    staff_item = client.get("/equipment-catalogue", headers=manager, params=catalogue).raise_for_status().json()["items"][0]
+    assert (student_item["total"], student_item["available"], student_item["first_lab"]) == (1, 1, "Second Lab")
+    assert staff_item["total"] == 2
+
+    request = {
+        "pickup_date": (campus_today() + timedelta(days=1)).isoformat(),
+        "planned_return_at": (campus_today() + timedelta(days=2)).isoformat(),
+    }
+    booking = client.post("/reservations", headers=ada, json={**request, "unit_id": 1}).raise_for_status().json()
+    client.post("/reservations", headers=sam, json={**request, "unit_id": second_unit}).raise_for_status()
+    payload = client.get("/dashboard/summary", headers=ada).raise_for_status().json()
+    assert payload["metrics"]["equipment"] == 2
+    assert payload["metrics"]["pending"] == 1
+    assert [row["reservation_id"] for row in payload["queue"]] == [booking["reservation_id"]]
+    assert client.get("/dashboard/summary", headers=manager).json()["metrics"]["pending"] == 2
+    assert client.get("/dashboard/summary", headers=headers[3]).json()["featured"] == []
+
+    first = client.get("/reservations", headers=manager, params={"limit": 1}).raise_for_status().json()
+    second = client.get("/reservations", headers=manager, params={
+        "limit": 1, "before": first["next_before"],
+    }).raise_for_status().json()
+    assert second["items"][0]["reservation_id"] == booking["reservation_id"]
+    assert not second["has_more"]
+    assert client.get("/reservations", headers=ada, params={"limit": 1, "q": "Sam"}).json()["items"] == []
+    history = client.get("/students/40/history", headers=headers[2], params={
+        "limit": 1, "section": "reservations",
+    }).raise_for_status().json()
+    assert history["items"][0]["student_name"] == "Ada Example"
+
+
+def test_paginated_directories_and_audit_keep_search_and_permissions(booking_client):
+    client, headers = booking_client
+    manager, technician, student = headers[1], headers[2], headers[4]
+    accounts = client.get("/users", headers=manager, params={
+        "limit": 1, "q": "Linus Tech", "role": "laboratory_technician",
+    }).raise_for_status().json()
+    assert accounts["items"][0]["laboratory_name"] == "Teaching Lab"
+    assert client.get("/users", headers=technician, params={"limit": 1}).status_code == 403
+    assert client.get("/students", headers=student, params={"limit": 1}).status_code == 403
+
+    for name in ("Test category one", "Test category two"):
+        client.post("/categories", headers=manager, json={"name": name}).raise_for_status()
+    audit = client.get("/audit-logs", headers=manager, params={
+        "limit": 1, "q": "category", "facets": True,
+    }).raise_for_status().json()
+    next_audit = client.get("/audit-logs", headers=manager, params={
+        "limit": 1, "q": "category", "before": audit["next_before"],
+    }).raise_for_status().json()
+    assert len(audit["items"]) == len(next_audit["items"]) == 1
+    assert audit["items"][0]["audit_log_id"] > next_audit["items"][0]["audit_log_id"]
+    assert audit["items"][0]["entity"] in audit["entities"]
+    assert client.get("/audit-logs", headers=student, params={"limit": 1}).status_code == 403
+
+
+def test_dashboard_expiry_releases_only_overdue_approved_stock(booking_client, monkeypatch):
+    from app import routers
+
+    client, headers = booking_client
+    manager, staff, student = headers[1], headers[2], headers[4]
+    today = campus_today()
+    future_unit = client.post("/equipment-units", headers=manager, json={
+        "type_id": 1, "laboratory_id": 1,
+    }).raise_for_status().json()["unit_id"]
+
+    for unit_id, pickup in ((1, today), (future_unit, today + timedelta(days=2))):
+        booking = client.post("/reservations", headers=student, json={
+            "unit_id": unit_id, "pickup_date": pickup.isoformat(),
+            "planned_return_at": (pickup + timedelta(days=1)).isoformat(),
+        }).raise_for_status().json()
+        client.patch(
+            f"/reservations/{booking['reservation_id']}/decision", headers=staff,
+            params={"decision": "approved"},
+        ).raise_for_status()
+
+    monkeypatch.setattr(routers, "campus_today", lambda: today + timedelta(days=1))
+    summary = client.get("/dashboard/summary", headers=student).raise_for_status().json()
+    assert summary["inventory"] == {"available": 1, "reserved": 1}
+    assert [row["unit_id"] for row in summary["queue"]] == [future_unit]
+    assert client.get("/equipment-units/1", headers=manager).json()["status"] == "available"

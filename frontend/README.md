@@ -34,3 +34,8 @@ Authentication state is stored per browser tab. This allows different accounts a
 - Manager: equipment and reference data, users, fines, repairs, restocking decisions, audit log.
 
 The backend remains authoritative for role permissions and business rules. A hidden frontend control is not a substitute for backend authorization.
+
+
+## Large data sets
+
+The dashboard uses a compact API summary. Catalogue, record, directory, and audit pages request one page of results at a time. Search and filters apply across the full database. Student history loads when you open a history section, and typing into a record picker searches beyond its first set of options.

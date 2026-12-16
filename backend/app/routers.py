@@ -5,11 +5,12 @@ from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, urlunsplit
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
-from sqlalchemy import or_, select
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, UploadFile
+from sqlalchemy import String, cast, func, select, update
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
@@ -17,12 +18,16 @@ import qrcode
 from pydantic import BaseModel, HttpUrl
 from qrcode.image.svg import SvgPathFillImage
 
+from app.catalogue import catalogue_page
 from app.database import get_db
 from app.dependencies import allow_roles, current_user, password_user
 from app.models import (
     AuditLog, EquipmentCategory, EquipmentQRLabel, EquipmentType, EquipmentUnit, Fine, Laboratory,
     Loan, Manager, MaintenanceTechnician, LaboratoryTechnician, RepairTicket,
     Reservation, RestockRequest, Student, StudyProgram, User,
+)
+from app.query_pages import (
+    ListWindow, account_query, descending_records, matching, page_records, record_page, window_result, window_rows,
 )
 from app.read_models import equipment_type_query, named_detail, named_records, with_record_names
 from app.schemas import (
@@ -85,18 +90,24 @@ def lock_inventory(db):
 
 
 def expire_reservations(db):
-    query = select(Reservation).where(
-        Reservation.status.in_(("pending", "approved")),
-        Reservation.pickup_date < campus_today(),
-    )
-    if db.scalar(query.with_only_columns(Reservation.reservation_id).limit(1)) is None:
+    overdue = Reservation.pickup_date < campus_today()
+    unresolved = Reservation.status.in_(("pending", "approved"))
+    if db.scalar(select(Reservation.reservation_id).where(unresolved, overdue).limit(1)) is None:
         return
     lock_inventory(db)
-    for item in db.scalars(query):
-        if item.status == "approved":
-            release_unit(db, item.unit_id)
-        item.status = "expired"
-        item.expiration_reason = "late pickup"
+    expired_holds = select(Reservation.unit_id).where(Reservation.status == "approved", overdue)
+    db.execute(
+        update(EquipmentUnit)
+        .where(EquipmentUnit.status == "reserved", EquipmentUnit.unit_id.in_(expired_holds))
+        .values(status="available")
+        .execution_options(synchronize_session=False)
+    )
+    db.execute(
+        update(Reservation).where(unresolved, overdue)
+        .values(status="expired", expiration_reason="late pickup")
+        .execution_options(synchronize_session=False)
+    )
+    db.expire_all()
     db.commit()
 
 
@@ -185,34 +196,46 @@ def profile(db: Session = Depends(get_db), user: User = Depends(password_user)):
 
 
 @router.get("/students")
-def list_students(db: Session = Depends(get_db),
+def list_students(window: Annotated[ListWindow, Depends()], db: Session = Depends(get_db),
                   _=Depends(allow_roles("manager", "laboratory_technician"))):
-    rows = db.execute(
+    query = (
         select(Student, StudyProgram.name, User.email)
         .join(User, User.user_id == Student.user_id)
         .outerjoin(StudyProgram, StudyProgram.study_program_id == Student.study_program_id)
         .where(User.is_active.is_(True))
         .order_by(Student.last_name, Student.first_name, Student.student_id)
     )
-    return [
+    query = matching(query, window.q, Student.first_name, Student.last_name,
+                     Student.matriculation_number, User.email, StudyProgram.name)
+    rows, has_more = window_rows(db, query, window)
+    items = [
         {"student_id": student.student_id, "name": f"{student.first_name} {student.last_name}",
          "email": email, "matriculation_number": student.matriculation_number,
          "photo_path": student.photo_path, "study_program_name": program}
         for student, program, email in rows
     ]
+    return window_result(items, window, has_more)
 
 
 @router.get("/students/{student_id}/history")
-def student_history(student_id: int, db: Session = Depends(get_db),
+def student_history(student_id: int, window: Annotated[ListWindow, Depends()],
+                    section: Literal["reservations", "loans", "fines"] | None = None,
+                    db: Session = Depends(get_db),
                     _=Depends(allow_roles("manager", "laboratory_technician"))):
     student = db.get(Student, student_id)
     if not student:
         raise HTTPException(404, "Student not found")
 
-    loans_query = with_record_names(Loan).where(Loan.student_id == student_id)
-    fines_query = with_record_names(Fine).where(
-        Fine.loan_id.in_(select(Loan.loan_id).where(Loan.student_id == student_id))
-    )
+    expire_reservations(db)
+    queries = {
+        "reservations": (with_record_names(Reservation).where(Reservation.student_id == student_id),
+                         Reservation.reservation_id),
+        "loans": (with_record_names(Loan).where(Loan.student_id == student_id), Loan.loan_id),
+        "fines": (with_record_names(Fine).where(Loan.student_id == student_id), Fine.fine_id),
+    }
+    if section:
+        query, key = queries[section]
+        return descending_records(db, query, key, window)
     program = db.get(StudyProgram, student.study_program_id) if student.study_program_id else None
     return {
         "student": {
@@ -221,12 +244,7 @@ def student_history(student_id: int, db: Session = Depends(get_db),
             "matriculation_number": student.matriculation_number,
             "study_program_name": program.name if program else None,
         },
-        "reservations": named_records(
-            db, with_record_names(Reservation).where(Reservation.student_id == student_id)
-            .order_by(Reservation.reservation_id.desc())
-        ),
-        "loans": named_records(db, loans_query.order_by(Loan.loan_id.desc())),
-        "fines": named_records(db, fines_query.order_by(Fine.fine_id.desc())),
+        **{name: descending_records(db, query, key, window) for name, (query, key) in queries.items()},
     }
 
 
@@ -356,13 +374,15 @@ def account_record(user, profile=None, db=None):
 
 
 @router.get("/users")
-def list_users(db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
-    users = db.scalars(select(User)).all()
-    profiles = {
-        row.user_id: row for model in (Student, LaboratoryTechnician, MaintenanceTechnician, Manager)
-        for row in db.scalars(select(model))
-    }
-    return [account_record(user, profiles.get(user.user_id), db) for user in users]
+def list_users(window: Annotated[ListWindow, Depends()], role: str | None = None,
+               db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
+    query, first, last = account_query()
+    if role:
+        query = query.where(User.role == role)
+    if window.status in ("active", "inactive"):
+        query = query.where(User.is_active.is_(window.status == "active"))
+    query = matching(query, window.q, first, last, User.email, User.role)
+    return page_records(db, query.order_by(User.user_id), window, lambda row: dict(row._mapping))
 
 
 @router.get("/users/{user_id}")
@@ -450,8 +470,10 @@ def update_category(category_id: int, data: CategoryCreate, db: Session = Depend
 
 
 @router.get("/categories")
-def categories(db: Session = Depends(get_db), _=Depends(current_user)):
-    return db.scalars(select(EquipmentCategory)).all()
+def categories(window: Annotated[ListWindow, Depends()], db: Session = Depends(get_db),
+               _=Depends(current_user)):
+    query = matching(select(EquipmentCategory), window.q, EquipmentCategory.name)
+    return page_records(db, query.order_by(EquipmentCategory.name, EquipmentCategory.category_id), window, lambda row: row[0])
 
 
 @router.get("/categories/{category_id}")
@@ -479,8 +501,10 @@ def update_laboratory(laboratory_id: int, data: LaboratoryCreate, db: Session = 
 
 
 @router.get("/laboratories")
-def laboratories(db: Session = Depends(get_db), _=Depends(current_user)):
-    return db.scalars(select(Laboratory)).all()
+def laboratories(window: Annotated[ListWindow, Depends()], db: Session = Depends(get_db),
+               _=Depends(current_user)):
+    query = matching(select(Laboratory), window.q, Laboratory.name, Laboratory.location)
+    return page_records(db, query.order_by(Laboratory.name, Laboratory.laboratory_id), window, lambda row: row[0])
 
 
 @router.get("/laboratories/{laboratory_id}")
@@ -508,8 +532,13 @@ def update_study_program(program_id: int, data: StudyProgramCreate, db: Session 
 
 
 @router.get("/study-programs")
-def study_programs(db: Session = Depends(get_db), _=Depends(current_user)):
-    return db.scalars(select(StudyProgram)).all()
+def study_programs(window: Annotated[ListWindow, Depends()], degree_level: str | None = None,
+                   db: Session = Depends(get_db),
+               _=Depends(current_user)):
+    query = matching(select(StudyProgram), window.q, StudyProgram.name, StudyProgram.degree_level)
+    if degree_level:
+        query = query.where(StudyProgram.degree_level == degree_level)
+    return page_records(db, query.order_by(StudyProgram.name, StudyProgram.study_program_id), window, lambda row: row[0])
 
 
 @router.get("/study-programs/{program_id}")
@@ -548,18 +577,17 @@ def deactivate_equipment_type(type_id: int, db: Session = Depends(get_db),
 
 
 @router.get("/equipment-types")
-def equipment_types(q: str | None = None, category_id: int | None = None,
+def equipment_types(window: Annotated[ListWindow, Depends()], category_id: int | None = None,
                     include_inactive: bool = False, db: Session = Depends(get_db),
                     actor: User = Depends(current_user)):
     query = equipment_type_query()
     if not include_inactive or actor.role != "manager":
         query = query.where(EquipmentType.is_active.is_(True))
-    if q and q.strip():
-        term = f"%{q.strip()}%"
-        query = query.where(or_(EquipmentType.name.ilike(term), EquipmentType.manufacturer.ilike(term),
-                                EquipmentType.model_number.ilike(term), EquipmentType.description.ilike(term)))
-    if category_id is not None: query = query.where(EquipmentType.category_id == category_id)
-    return named_records(db, query.order_by(EquipmentType.name))
+    query = matching(query, window.q, EquipmentType.name, EquipmentType.manufacturer,
+                     EquipmentType.model_number, EquipmentType.description)
+    if category_id is not None:
+        query = query.where(EquipmentType.category_id == category_id)
+    return page_records(db, query.order_by(EquipmentType.name, EquipmentType.type_id), window)
 
 
 @router.get("/equipment-types/{type_id}")
@@ -588,21 +616,46 @@ def create_equipment_unit(data: EquipmentUnitCreate, db: Session = Depends(get_d
 
 
 @router.get("/equipment-units")
-def equipment_units(q: str | None = None, category_id: int | None = None,
-                    laboratory_id: int | None = None, status: str | None = None,
+def equipment_units(window: Annotated[ListWindow, Depends()], category_id: int | None = None,
+                    laboratory_id: Annotated[list[int] | None, Query()] = None,
+                    type_id: int | None = None, available_for_booking: bool = False,
                     db: Session = Depends(get_db), _=Depends(current_user)):
     expire_reservations(db)
-    query = with_record_names(EquipmentUnit)
-    if q and q.strip():
-        term = f"%{q.strip()}%"
-        query = query.where(or_(EquipmentType.name.ilike(term), EquipmentType.manufacturer.ilike(term),
-                                EquipmentType.model_number.ilike(term), EquipmentType.description.ilike(term),
-                                EquipmentCategory.name.ilike(term), Laboratory.name.ilike(term),
-                                EquipmentUnit.storage_location.ilike(term)))
-    if category_id is not None: query = query.where(EquipmentType.category_id == category_id)
-    if laboratory_id is not None: query = query.where(EquipmentUnit.laboratory_id == laboratory_id)
-    if status: query = query.where(EquipmentUnit.status == status)
-    return named_records(db, query.where(EquipmentUnit.deleted_at.is_(None)).order_by(EquipmentUnit.unit_id))
+    query = with_record_names(EquipmentUnit).where(EquipmentUnit.deleted_at.is_(None))
+    query = matching(query, window.q, EquipmentType.name, EquipmentType.manufacturer,
+                     EquipmentType.model_number, EquipmentType.description, EquipmentCategory.name,
+                     Laboratory.name, EquipmentUnit.storage_location, EquipmentUnit.unit_id)
+    if category_id is not None:
+        query = query.where(EquipmentType.category_id == category_id)
+    if laboratory_id:
+        query = query.where(EquipmentUnit.laboratory_id.in_(laboratory_id))
+    if type_id is not None:
+        query = query.where(EquipmentUnit.type_id == type_id)
+    if window.status:
+        query = query.where(EquipmentUnit.status == window.status)
+    if available_for_booking:
+        query = query.where(EquipmentUnit.status == "available", EquipmentType.is_active.is_(True))
+    return page_records(db, query.order_by(EquipmentUnit.unit_id), window)
+
+
+@router.get("/equipment-catalogue")
+def equipment_catalogue(
+    window: Annotated[ListWindow, Depends()], type_id: int | None = None,
+    category_id: Annotated[list[int] | None, Query()] = None,
+    laboratory_id: Annotated[list[int] | None, Query()] = None,
+    unit_status: Annotated[list[str] | None, Query()] = None,
+    sort: Literal["name", "location", "status"] = "name",
+    name_only: bool = False, id_query: str = Query("", max_length=50),
+    db: Session = Depends(get_db), actor: User = Depends(current_user),
+):
+    expire_reservations(db)
+    if window.limit is None:
+        window.limit = 24
+    return catalogue_page(
+        db, window, type_id=type_id, categories=category_id or (), laboratories=laboratory_id or (),
+        statuses=unit_status or (), sort=sort, filtered_counts=actor.role == "student",
+        name_only=name_only, id_query=id_query,
+    )
 
 
 qr_staff = allow_roles("manager", "laboratory_technician", "maintenance_technician")
@@ -749,15 +802,18 @@ def create_reservation(data: ReservationCreate, db: Session = Depends(get_db), a
 
 
 @router.get("/reservations")
-def list_reservations(db: Session = Depends(get_db), actor: User = Depends(current_user)):
+def list_reservations(window: Annotated[ListWindow, Depends()],
+                      reservation_prefix: str = Query("", max_length=20), db: Session = Depends(get_db), actor: User = Depends(current_user)):
     expire_reservations(db)
     query = with_record_names(Reservation)
+    if reservation_prefix:
+        query = query.where(cast(Reservation.reservation_id, String).startswith(reservation_prefix, autoescape=True))
     if actor.role == "student":
         profile = student_profile(db, actor.user_id)
         query = query.where(Reservation.student_id == (profile.student_id if profile else -1))
     elif actor.role not in ("manager", "laboratory_technician"):
         raise HTTPException(403, "You cannot view reservations")
-    return named_records(db, query.order_by(Reservation.reservation_id.desc()))
+    return record_page(db, query, Reservation, Reservation.reservation_id, window)
 
 
 @router.get("/reservations/{reservation_id}")
@@ -840,7 +896,7 @@ def issue_loan(reservation_id: int, db: Session = Depends(get_db),
 
 
 @router.get("/loans")
-def list_loans(unit_id: int | None = None, active_only: bool = False,
+def list_loans(window: Annotated[ListWindow, Depends()], unit_id: int | None = None, active_only: bool = False,
                db: Session = Depends(get_db), actor: User = Depends(current_user)):
     query = with_record_names(Loan)
     if unit_id is not None:
@@ -852,7 +908,7 @@ def list_loans(unit_id: int | None = None, active_only: bool = False,
         query = query.where(Loan.student_id == (profile.student_id if profile else -1))
     elif actor.role not in ("manager", "laboratory_technician"):
         raise HTTPException(403, "You cannot view loans")
-    return named_records(db, query.order_by(Loan.loan_id.desc()))
+    return record_page(db, query, Loan, Loan.loan_id, window)
 
 
 @router.get("/loans/{loan_id}")
@@ -922,7 +978,7 @@ def return_loan(loan_id: int, data: ReturnInput, db: Session = Depends(get_db),
 
 
 @router.get("/fines")
-def list_fines(db: Session = Depends(get_db), actor: User = Depends(current_user)):
+def list_fines(window: Annotated[ListWindow, Depends()], db: Session = Depends(get_db), actor: User = Depends(current_user)):
     query = with_record_names(Fine)
     if actor.role == "student":
         profile = student_profile(db, actor.user_id)
@@ -930,7 +986,7 @@ def list_fines(db: Session = Depends(get_db), actor: User = Depends(current_user
         query = query.where(Fine.loan_id.in_(loans))
     elif actor.role not in ("manager", "laboratory_technician"):
         raise HTTPException(403, "You cannot view fines")
-    return named_records(db, query.order_by(Fine.fine_id.desc()))
+    return record_page(db, query, Fine, Fine.fine_id, window)
 
 
 @router.get("/fines/{fine_id}")
@@ -1023,10 +1079,10 @@ def report_damage(data: RepairCreate, db: Session = Depends(get_db),
 
 
 @router.get("/repair-tickets")
-def list_repairs(db: Session = Depends(get_db), actor: User = Depends(current_user)):
+def list_repairs(window: Annotated[ListWindow, Depends()], db: Session = Depends(get_db), actor: User = Depends(current_user)):
     if actor.role not in ("manager", "laboratory_technician", "maintenance_technician"):
         raise HTTPException(403, "You cannot view repair tickets")
-    return named_records(db, with_record_names(RepairTicket).order_by(RepairTicket.repair_ticket_id.desc()))
+    return record_page(db, with_record_names(RepairTicket), RepairTicket, RepairTicket.repair_ticket_id, window)
 
 
 @router.get("/repair-tickets/{ticket_id}")
@@ -1110,9 +1166,9 @@ def request_restock(data: RestockCreate, db: Session = Depends(get_db),
 
 
 @router.get("/restock-requests")
-def list_restock(db: Session = Depends(get_db),
+def list_restock(window: Annotated[ListWindow, Depends()], db: Session = Depends(get_db),
                  actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
-    return named_records(db, with_record_names(RestockRequest).order_by(RestockRequest.restock_request_id.desc()))
+    return record_page(db, with_record_names(RestockRequest), RestockRequest, RestockRequest.restock_request_id, window)
 
 
 @router.get("/restock-requests/{request_id}")
@@ -1181,32 +1237,106 @@ def fulfill_restock(request_id: int, db: Session = Depends(get_db),
 
 
 @router.get("/audit-logs")
-def audit_logs(db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
-    entries = db.execute(
+def audit_logs(window: Annotated[ListWindow, Depends()], entity: str | None = None,
+               facets: bool = False, db: Session = Depends(get_db),
+               _=Depends(allow_roles("manager"))):
+    query = (
         select(AuditLog, User.email)
         .outerjoin(User, User.user_id == AuditLog.actor_user_id)
         .order_by(AuditLog.audit_log_id.desc())
-    ).all()
+    )
+    if entity:
+        query = query.where(AuditLog.entity == entity)
+    if window.before is not None:
+        query = query.where(AuditLog.audit_log_id < window.before)
+    query = matching(query, window.q, AuditLog.entity, AuditLog.action, AuditLog.entity_id,
+                     AuditLog.created_at, AuditLog.details, User.email)
+    entries, has_more = window_rows(db, query, window)
+    legacy_loan_ids = {
+        int(entry.entity_id) for entry, _ in entries
+        if entry.entity == "loan" and not entry.details and entry.entity_id.isdecimal()
+    }
+    legacy_loans = {
+        loan["loan_id"]: loan for loan in named_records(
+            db, with_record_names(Loan).where(Loan.loan_id.in_(legacy_loan_ids))
+        )
+    } if legacy_loan_ids else {}
     result = []
     for entry, actor_email in entries:
         details = dict(entry.details or {})
         if entry.entity == "loan" and not details and entry.entity_id.isdecimal():
-            loan = db.get(Loan, int(entry.entity_id))
+            loan = legacy_loans.get(int(entry.entity_id))
             if loan:
-                details = loan_audit_details(db, loan)
-                if entry.action == "return" and loan.returned_at:
-                    details.update(
-                        returned_at=loan.returned_at.isoformat(),
-                        return_condition=loan.return_condition,
-                    )
+                details = {
+                    "equipment": loan["equipment_name"] or f"Unit #{loan['unit_id']}",
+                    "unit_id": loan["unit_id"], "laboratory": loan["laboratory_name"],
+                    "borrower": loan["student_name"], "student_id": loan["student_id"],
+                    "reservation_id": loan["reservation_id"], "issued_at": loan["issued_at"].isoformat(),
+                    "due_at": loan["due_at"].isoformat(),
+                }
+                if entry.action == "return" and loan["returned_at"]:
+                    details.update(returned_at=loan["returned_at"].isoformat(), return_condition=loan["return_condition"])
         result.append({
-            "audit_log_id": entry.audit_log_id,
-            "actor_user_id": entry.actor_user_id,
-            "actor_email": actor_email,
-            "action": entry.action,
-            "entity": entry.entity,
-            "entity_id": entry.entity_id,
-            "details": details,
-            "created_at": entry.created_at,
+            "audit_log_id": entry.audit_log_id, "actor_user_id": entry.actor_user_id,
+            "actor_email": actor_email, "action": entry.action, "entity": entry.entity,
+            "entity_id": entry.entity_id, "details": details, "created_at": entry.created_at,
         })
-    return result
+    payload = window_result(result, window, has_more)
+    if window.limit is not None and has_more:
+        payload["next_before"] = result[-1]["audit_log_id"]
+    if facets and window.limit is not None:
+        payload["entities"] = list(db.scalars(select(AuditLog.entity).distinct().order_by(AuditLog.entity)))
+    return payload
+
+
+@router.get("/dashboard/summary")
+def dashboard_summary(db: Session = Depends(get_db), actor: User = Depends(
+    allow_roles("manager", "laboratory_technician", "maintenance_technician", "student")
+)):
+    expire_reservations(db)
+    inventory = dict(db.execute(
+        select(EquipmentUnit.status, func.count()).where(EquipmentUnit.deleted_at.is_(None))
+        .group_by(EquipmentUnit.status)
+    ).all())
+    metrics = {"equipment": sum(inventory.values())}
+    if actor.role == "maintenance_technician":
+        repair_counts = dict(db.execute(
+            select(RepairTicket.status, func.count()).where(RepairTicket.status.in_(("pending", "repaired")))
+            .group_by(RepairTicket.status)
+        ).all())
+        metrics.update(pending_repairs=repair_counts.get("pending", 0), repaired=repair_counts.get("repaired", 0))
+        queue = named_records(db, with_record_names(RepairTicket).where(
+            RepairTicket.status.in_(("pending", "repaired", "unrepairable_proposed"))
+        ).order_by(RepairTicket.repair_ticket_id.desc()).limit(3))
+        return {"metrics": metrics, "inventory": inventory, "queue": queue, "featured": []}
+
+    booking_scope = []
+    loan_scope = []
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        student_id = profile.student_id if profile else -1
+        booking_scope.append(Reservation.student_id == student_id)
+        loan_scope.append(Loan.student_id == student_id)
+    metrics.update(
+        available=db.scalar(select(func.count()).select_from(EquipmentUnit).where(
+            EquipmentUnit.type_id.in_(select(EquipmentType.type_id).where(EquipmentType.is_active.is_(True))),
+            EquipmentUnit.status == "available", EquipmentUnit.deleted_at.is_(None),
+        )),
+        pending=db.scalar(select(func.count()).select_from(Reservation)
+                          .where(*booking_scope, Reservation.status == "pending")),
+        active_loans=db.scalar(select(func.count()).select_from(Loan).where(*loan_scope, Loan.returned_at.is_(None))),
+    )
+    if actor.role == "manager":
+        restock_counts = dict(db.execute(
+            select(RestockRequest.status, func.count()).where(RestockRequest.status.in_(("proposed", "approved")))
+            .group_by(RestockRequest.status)
+        ).all())
+        metrics.update(restock=restock_counts.get("proposed", 0), awaiting_delivery=restock_counts.get("approved", 0))
+    bookings = with_record_names(Reservation).where(*booking_scope).order_by(Reservation.reservation_id.desc()).limit(3)
+    queue = named_records(db, bookings.where(Reservation.status.in_(("pending", "approved"))))
+    if not queue and actor.role == "student":
+        queue = named_records(db, bookings)
+    featured = catalogue_page(
+        db, ListWindow(limit=4, offset=0, before=None, q="", status=None), statuses=("available",),
+    )["items"]
+    return {"metrics": metrics, "inventory": inventory, "queue": queue, "featured": featured}

@@ -78,3 +78,12 @@ uv run pytest
 ```
 
 Tests use isolated temporary SQLite databases. Do not commit local database files.
+
+
+## Large inventories and history
+
+- `GET /dashboard/summary` returns role-scoped counts, up to three queue records, and up to four featured equipment types. It aggregates stock in SQLite.
+- `GET /equipment-catalogue` returns one page of equipment types and their stock counts. Search and stock filters run on the server.
+- Collection endpoints such as `/equipment-units`, `/reservations`, `/students`, and `/audit-logs` accept `limit` (1–100), `offset`, and server-side search. A paginated response contains `items` and `has_more`. Record and audit pages also return `next_before` when more rows exist. Pass it as `before` to continue from that ID.
+- Existing collection callers that omit `limit` receive the original array response. The web app requests only bounded pages for inventory, activity, and lookup results.
+- The backend adds the query indexes to new and existing SQLite databases at startup.

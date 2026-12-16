@@ -4,10 +4,11 @@ from datetime import date, datetime
 
 from nicegui import ui
 
-from .api import call, is_role, pk
+from .api import is_role, pk
 from .audit import format_time
 from .components import record_dialog, details_list, empty_state, equipment_media, heading, status_name, status_pill
 from .forms import form
+from .pagination import paged_results
 
 
 RECORDS = {
@@ -141,70 +142,52 @@ def record_cards(rows, path, icon, actions, refresh):
                     ).props("flat no-caps")
 
 
+STATUSES = {
+    "/reservations": ("pending", "approved", "fulfilled", "rejected", "cancelled", "expired"),
+    "/loans": ("on_loan", "returned"),
+    "/fines": ("unpaid", "paid", "waived"),
+    "/repair-tickets": ("pending", "repaired", "approved", "unrepairable_proposed", "unrepairable"),
+    "/restock-requests": ("proposed", "approved", "fulfilled", "rejected"),
+}
+
+
 async def list_view(name, path, create, actions, *, initial_status=None):
-    icon, singular, description, add_label = RECORDS[path]
-
-    @ui.refreshable
-    async def content():
-        ok, rows = await call("GET", path, quiet=True)
-        if not ok or not isinstance(rows, list):
-            empty_state("sync_problem", f"{name} could not be loaded", "Use Refresh to try again.")
-            return
-
-        with ui.row().classes("equipment-toolbar items-center"):
-            search = ui.input(
-                "Search equipment, laboratory or borrower"
-                if path == "/reservations" else f"Search {name.lower()}"
-            ).props("clearable debounce=180").classes("flex-1")
-            reservation_id = None
-            if path == "/reservations":
-                reservation_id = ui.input("Reservation ID").props(
-                    "clearable debounce=180"
-                ).classes("w-40")
-            statuses = sorted({record_status(row, path) for row in rows} | ({initial_status} if initial_status else set()))
-            status = ui.select(
-                {value: status_name(value) for value in statuses}, value=initial_status, label="Status",
-            ).props("outlined dense clearable").classes("equipment-filter")
-
-        @ui.refreshable
-        def results(limit=18):
-            query = (search.value or "").strip().casefold()
-            shown = [
-                row for row in rows
-                if (not status.value or record_status(row, path) == status.value)
-                and (
-                    not reservation_id
-                    or not (reservation_id.value or "").strip()
-                    or str(pk(row, path)).startswith((reservation_id.value or "").strip())
-                )
-                and query in " ".join(
-                    str(value) for value in (
-                        row.get("equipment_name"), row.get("laboratory_name"), row.get("student_name"),
-                        pk(row, path), *(value for _, value in record_fields(row, path)),
-                    ) if value is not None
-                ).casefold()
-            ]
-            if not shown:
-                empty_state(icon, f"No {name.lower()} to display",
-                            "Try a different search or status." if rows else f"New {name.lower()} will appear here.")
-                return
-            ui.label(f"{len(shown)} {singular.lower() if len(shown) == 1 else name.lower()}").classes("profile-help")
-            record_cards(shown[:limit], path, icon, actions, content.refresh)
-            if len(shown) > limit:
-                ui.button("Show more", icon="expand_more", on_click=lambda: results.refresh(limit + 18)).props("outline no-caps")
-
-        search.on_value_change(lambda: results.refresh())
-        if reservation_id:
-            reservation_id.on_value_change(lambda: results.refresh())
-        status.on_value_change(lambda: results.refresh())
-        results()
+    icon, _, description, add_label = RECORDS[path]
 
     with ui.row().classes("dashboard-heading w-full items-center justify-between"):
         heading(name, description)
         with ui.row().classes("items-center gap-2"):
-            ui.button(icon="refresh", on_click=content.refresh).props('flat round aria-label="Refresh records"')
+            ui.button(icon="refresh", on_click=lambda: results()).props('flat round aria-label="Refresh records"')
             if create and add_label:
                 ui.button(add_label, icon="add", on_click=lambda: form(
-                    "POST", path, add_label, done=content.refresh
+                    "POST", path, add_label, done=results
                 )).props("unelevated no-caps")
-    await content()
+    with ui.row().classes("equipment-toolbar items-center"):
+        search = ui.input(
+            "Search equipment, laboratory or borrower" if path == "/reservations" else f"Search {name.lower()}"
+        ).props("outlined dense clearable debounce=250").classes("flex-1")
+        reservation_id = ui.input("Reservation ID").props("outlined dense clearable debounce=250").classes(
+            "w-40"
+        ) if path == "/reservations" else None
+        status = ui.select(
+            {value: status_name(value) for value in STATUSES[path]}, value=initial_status, label="Status",
+        ).props("outlined dense clearable").classes("equipment-filter")
+
+    def filters():
+        params = {"q": search.value or "", "reservation_prefix": reservation_id.value or ""} if reservation_id else {"q": search.value or ""}
+        if status.value:
+            params["status"] = status.value
+        return params
+
+    def render(rows, _data):
+        if rows:
+            record_cards(rows, path, icon, actions, results)
+        else:
+            empty_state(icon, f"No {name.lower()} to display", "Try adjusting the search or status.")
+
+    results = paged_results(path, filters=filters, render=render, size=18)
+    search.on_value_change(lambda: results())
+    if reservation_id:
+        reservation_id.on_value_change(lambda: results())
+    status.on_value_change(lambda: results())
+    await results()

@@ -15,7 +15,8 @@ def read_csv(name):
 
 def test_sample_data_references_are_consistent():
     categories = {row["name"] for row in read_csv("categories.csv")}
-    laboratories = {row["name"] for row in read_csv("laboratories.csv")}
+    laboratory_rows = read_csv("laboratories.csv")
+    laboratories = {row["name"] for row in laboratory_rows}
     programs = {row["name"] for row in read_csv("study_programs.csv")}
     equipment_types = json.loads((DATA / "equipment_types.json").read_text(encoding="utf-8"))
     equipment_units = read_csv("equipment_units.csv")
@@ -26,7 +27,7 @@ def test_sample_data_references_are_consistent():
     assert len(equipment_types) >= 80
     assert len(equipment_units) >= 200
     assert len(categories) >= 20
-    assert len(laboratories) <= 8
+    assert laboratories and len(laboratories) == len(laboratory_rows)
 
     for item in equipment_types:
         assert item["category"] in categories

@@ -2,10 +2,11 @@
 
 from nicegui import ui
 
-from .api import asset_url, call, pk
+from .api import asset_url, pk
 from .audit import format_time, label
 from .components import record_dialog, details_list, empty_state, heading, status_pill
 from .forms import form
+from .pagination import paged_results
 
 
 DIRECTORIES = {
@@ -34,52 +35,30 @@ async def directory_page(title, path, create, actions):
                     on_click=lambda: form("POST", path, f"Add {singular}", done=directory_page.refresh),
                 ).props("unelevated no-caps")
 
-    ok, records = await call("GET", path, quiet=True)
-    if not ok or not isinstance(records, list):
-        empty_state("sync_problem", f"{title} could not be loaded", "Use Refresh to try again.")
-        return
-
-    rows = []
-    for record in records:
-        personal_name = " ".join(filter(None, (record.get("first_name"), record.get("last_name"))))
-        name = (personal_name or record.get("email") if show_users else record.get("name")) or f"Unnamed {singular}"
-        description = ""
-        status = ""
-        if show_users:
-            description = label(record.get("role") or "Unknown role")
-            status = "Active" if record.get("is_active") else "Inactive"
-        elif path == "/laboratories":
-            description = record.get("location") or "Location unavailable"
-        elif path == "/study-programs":
-            description = label(record.get("degree_level") or "Degree level unavailable")
-        elif show_students:
-            description = record.get("study_program_name") or "Study program unavailable"
-        rows.append((name, description, status, record))
-
     with ui.row().classes("equipment-toolbar w-full items-center gap-3"):
-        search = ui.input(search_label).props("outlined dense clearable").classes("flex-1")
+        search = ui.input(search_label).props("outlined dense clearable debounce=250").classes("flex-1")
         group_filter = None
         status_filter = None
-        if show_users or path == "/study-programs":
-            groups = sorted({description for _, description, _, _ in rows})
-            group_filter = ui.select(groups, label="Role" if show_users else "Degree level").props(
-                "outlined dense clearable"
-            ).classes("equipment-filter")
         if show_users:
-            status_filter = ui.select(["Active", "Inactive"], label="Status").props(
-                "outlined dense clearable"
-            ).classes("equipment-filter")
+            roles = ("manager", "student", "laboratory_technician", "maintenance_technician")
+            group_filter = ui.select({role: label(role) for role in roles}, label="Role")
+            status_filter = ui.select({"active": "Active", "inactive": "Inactive"}, label="Status")
+        elif path == "/study-programs":
+            group_filter = ui.select({"bachelor": "Bachelor", "master": "Master"}, label="Degree level")
+        for field in (group_filter, status_filter):
+            if field is not None:
+                field.props("outlined dense clearable").classes("equipment-filter")
+
+    def filters():
+        params = {"q": search.value or ""}
+        if group_filter and group_filter.value:
+            params["role" if show_users else "degree_level"] = group_filter.value
+        if status_filter and status_filter.value:
+            params["status"] = status_filter.value
+        return params
 
     async def show_details(record, name, description, status):
         selected = {**record, "id": pk(record, path)}
-        history = None
-        if show_students:
-            ok, history = await call(
-                "GET", f"/students/{record['student_id']}/history", quiet=True
-            )
-            if not ok:
-                history = None
-
         with record_dialog() as dialog:
             ui.label(name).classes("section-title")
             if show_users:
@@ -96,48 +75,16 @@ async def directory_page(title, path, create, actions):
                     ("Matriculation number", record.get("matriculation_number")),
                     ("Study program", record.get("study_program_name")),
                 ))
-                if history is None:
-                    ui.label("Student history could not be loaded.").classes("profile-help")
-                else:
-                    reservations = history.get("reservations", [])
-                    loans = history.get("loans", [])
-                    fines = history.get("fines", [])
-                    with ui.column().classes("student-history w-full gap-3"):
-                        with ui.expansion(f"Reservations · {len(reservations)}", icon="event"):
-                            if not reservations:
-                                ui.label("No reservation history.").classes("profile-help")
-                            for item in reservations:
-                                with ui.element("article").classes("history-record"):
-                                    with ui.row().classes("w-full items-center justify-between"):
-                                        ui.label(item.get("equipment_name", "Equipment")).classes("history-record-title")
-                                        status_pill(label(item.get("status", "unknown")).lower())
-                                    ui.label(f"Pickup · {item.get('pickup_date', '—')}  |  Return · {item.get('planned_return_at', '—')}").classes("record-meta")
-                        with ui.expansion(f"Loans · {len(loans)}", icon="swap_horiz"):
-                            if not loans:
-                                ui.label("No loan history.").classes("profile-help")
-                            for item in loans:
-                                state = "Returned" if item.get("returned_at") else "On loan"
-                                with ui.element("article").classes("history-record"):
-                                    with ui.row().classes("w-full items-center justify-between"):
-                                        ui.label(item.get("equipment_name", "Equipment")).classes("history-record-title")
-                                        status_pill("returned" if item.get("returned_at") else "on_loan")
-                                    ui.label(f"Due · {item.get('due_at', '—')}  |  Returned · {item.get('returned_at', 'Not yet returned')}").classes("record-meta")
-                        with ui.expansion(f"Fines · {len(fines)}", icon="payments"):
-                            if not fines:
-                                ui.label("No fines.").classes("profile-help")
-                            for item in fines:
-                                state = "Waived" if item.get("waived_at") else "Paid" if item.get("paid_at") else "Unpaid"
-                                with ui.element("article").classes("history-record"):
-                                    with ui.row().classes("w-full items-center justify-between"):
-                                        ui.label(f"€{item.get('amount', 0):,.2f}").classes("history-record-title")
-                                        status_pill(state.lower())
-                                    ui.label(f"{label(item.get('type', 'fine'))}  |  {item.get('reason') or 'No additional details'}").classes("record-meta")
+                with ui.column().classes("student-history w-full gap-3"):
+                    history_section(record["student_id"], "reservations", "event")
+                    history_section(record["student_id"], "loans", "swap_horiz")
+                    history_section(record["student_id"], "fines", "payments")
             elif description:
                 ui.label(description).classes("profile-help")
 
             async def perform(handler):
                 dialog.close()
-                await handler(selected, directory_page.refresh)
+                await handler(selected, results)
 
             with ui.row().classes("gap-2"):
                 for action, action_icon, handler, visible in actions:
@@ -146,23 +93,25 @@ async def directory_page(title, path, create, actions):
                 ui.button("Close", on_click=dialog.close).props("flat no-caps")
         dialog.open()
 
-    @ui.refreshable
-    def results(limit=24):
-        query = (search.value or "").strip().casefold()
-        matching = [
-            (name, description, status, record)
-            for name, description, status, record in rows
-            if query in f"{name} {description} {record.get('email', '')} {record.get('matriculation_number', '')}".casefold()
-            and (group_filter is None or not group_filter.value or description == group_filter.value)
-            and (status_filter is None or not status_filter.value or status == status_filter.value)
-        ]
-        ui.label(f"{len(matching)} of {len(rows)} · {title.lower()}").classes("profile-help")
-        if not matching:
-            empty_state(icon, "No records match", "Try adjusting the filters." if rows else f"Added {title.lower()} will appear here.")
+    def render(records, _data):
+        if not records:
+            empty_state(icon, "No records match", "Try adjusting the filters.")
             return
 
         with ui.element("div").classes("collection-grid"):
-            for name, description, status, record in sorted(matching, key=lambda row: row[0].casefold())[:limit]:
+            for record in records:
+                personal_name = " ".join(filter(None, (record.get("first_name"), record.get("last_name"))))
+                name = (personal_name or record.get("email") if show_users else record.get("name")) or f"Unnamed {singular}"
+                description, status = "", ""
+                if show_users:
+                    description = label(record.get("role") or "Unknown role")
+                    status = "Active" if record.get("is_active") else "Inactive"
+                elif path == "/laboratories":
+                    description = record.get("location") or "Location unavailable"
+                elif path == "/study-programs":
+                    description = label(record.get("degree_level") or "Degree level unavailable")
+                elif show_students:
+                    description = record.get("study_program_name") or "Study program unavailable"
                 with ui.element("article").classes("record-card"):
                     with ui.row().classes("w-full items-center justify-between"):
                         if photo := asset_url(record.get("photo_path")):
@@ -189,12 +138,48 @@ async def directory_page(title, path, create, actions):
                             on_click=lambda row=record, display=name, detail=description, state=status:
                                 show_details(row, display, detail, state),
                         ).props("flat no-caps")
-        if len(matching) > limit:
-            ui.button("Show more", icon="expand_more", on_click=lambda: results.refresh(limit + 24)).props("outline no-caps")
+    results = paged_results(path, filters=filters, render=render)
+    for field in (search, group_filter, status_filter):
+        if field is not None:
+            field.on_value_change(lambda: results())
+    await results()
 
-    search.on_value_change(lambda: results.refresh())
-    if group_filter is not None:
-        group_filter.on_value_change(lambda: results.refresh())
-    if status_filter is not None:
-        status_filter.on_value_change(lambda: results.refresh())
-    results()
+
+def history_section(student_id, section, icon):
+    def render(items, _data):
+        if not items:
+            ui.label(f"No {section} recorded.").classes("profile-help")
+            return
+        for item in items:
+            if section == "reservations":
+                title = item.get("equipment_name") or "Equipment"
+                status = item.get("status", "unknown")
+                detail = f"Pickup · {item.get('pickup_date', '—')}  |  Return · {item.get('planned_return_at', '—')}"
+            elif section == "loans":
+                title = item.get("equipment_name") or "Equipment"
+                status = "returned" if item.get("returned_at") else "on_loan"
+                returned = format_time(item["returned_at"]) if item.get("returned_at") else "Not yet returned"
+                detail = f"Due · {item.get('due_at', '—')}  |  Returned · {returned}"
+            else:
+                title = f"€{item.get('amount', 0):,.2f}"
+                status = "waived" if item.get("waived_at") else "paid" if item.get("paid_at") else "unpaid"
+                detail = f"{label(item.get('type', 'fine'))}  |  {item.get('reason') or 'No additional details'}"
+            with ui.element("article").classes("history-record"):
+                with ui.row().classes("w-full items-center justify-between"):
+                    ui.label(title).classes("history-record-title")
+                    status_pill(status)
+                ui.label(detail).classes("record-meta")
+
+    with ui.expansion(section.capitalize(), icon=icon).classes("w-full") as expansion:
+        results = paged_results(
+            f"/students/{student_id}/history", filters=lambda: {"section": section}, render=render, size=8,
+        )
+    loaded = False
+
+    async def opened(event):
+        nonlocal loaded
+        if event.value and not loaded:
+            loaded = True
+            await results()
+
+    expansion.on_value_change(opened)

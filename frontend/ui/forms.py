@@ -9,9 +9,16 @@ from .components import record_dialog
 from .api import LOOKUPS, call, me, pk, upload as send_upload
 
 
+_schema = None
+
+
 async def spec() -> dict:
-    ok, data = await call("GET", "/openapi.json")
-    return data if ok and isinstance(data, dict) else {}
+    global _schema
+    if _schema is None:
+        ok, data = await call("GET", "/openapi.json")
+        if ok and isinstance(data, dict):
+            _schema = data
+    return _schema or {}
 
 
 def resolve(doc: dict, schema: dict) -> dict:
@@ -37,6 +44,33 @@ def label_of(row: dict, path: str) -> str:
         reference = None
     context = row.get("laboratory_name") if path == "/equipment-units" else row.get("student_name")
     return " · ".join(str(part) for part in (name, context, reference) if part) or "Record"
+
+
+async def lookup_options(path, params, search=""):
+    ok, data = await call("GET", path, quiet=True, params={**params, "q": search, "limit": 35})
+    if not ok or not isinstance(data, dict):
+        return None
+    return {pk(item, path): label_of(item, path) for item in data["items"]}
+
+
+def searchable_lookup(widget, path, params):
+    generation = 0
+
+    async def find(event):
+        nonlocal generation
+        search = str(event.args or "").strip()[:200]
+        generation += 1
+        request = generation
+        options = await lookup_options(path, params, search)
+        if generation != request or widget.is_deleted or options is None:
+            return
+        selected = widget.value
+        if selected is not None and selected not in options and selected in widget.options:
+            options[selected] = widget.options[selected]
+        widget.set_options(options, value=selected)
+
+    widget.props("input-debounce=250")
+    widget.on("input-value", find, js_handler="(value) => emit(value)")
 
 
 def relevant(role: str, name: str) -> tuple[bool, str | None]:
@@ -159,31 +193,31 @@ async def form(method: str, template: str, title: str, *, ids=None, row=None, do
                 choices = {value: value.replace("_", " ").capitalize() for value in choices}
             lookup = LOOKUPS.get(name)
             locked_choice = method.upper() == "POST" and lookup is not None and (row or {}).get(name) is not None
+            lookup_params = {}
+            if reservation_create and lookup == "/equipment-units":
+                lookup_params["available_for_booking"] = True
+            if locked_choice:
+                ok, selected = await call("GET", f"{lookup}/{initial}", quiet=True)
+                if not ok:
+                    ui.notify(f"The selected {field_label.lower()} is unavailable. Refresh and try again.", type="warning")
+                    dialog.delete()
+                    return
+                ui.label(label_of(selected, lookup)).classes("profile-help")
+                continue
             if lookup:
-                ok, items = await call("GET", lookup, quiet=True)
-                choices = {}
-                if ok and isinstance(items, list):
-                    for item in items:
-                        value = pk(item, lookup)
-                        if (reservation_create and name == "unit_id" and not locked_choice
-                            and (item["status"] != "available" or not item.get("equipment_type_active", True))):
-                            continue
-                        choices[value] = label_of(item, lookup)
-                if locked_choice:
-                    if initial not in choices:
-                        ui.notify(f"The selected {field_label.lower()} is unavailable. Refresh and try again.", type="warning")
-                        dialog.delete()
-                        return
-                    ui.label(choices[initial]).classes("profile-help")
-                    continue
+                choices = await lookup_options(lookup, lookup_params) or {}
+                if initial is not None and initial not in choices:
+                    found, item = await call("GET", f"{lookup}/{initial}", quiet=True)
+                    if found:
+                        choices[initial] = label_of(item, lookup)
 
             if choices is not None:
                 widget = ui.select(
                     choices, label=label, value=initial if initial in choices else None,
                     with_input=True, clearable=not required,
                 )
-                if lookup and not choices and required:
-                    ui.label(f"No options available for {field_label.lower()}.").classes("profile-help")
+                if lookup:
+                    searchable_lookup(widget, lookup, lookup_params)
             elif kind == "boolean":
                 widget = ui.select({True: "Yes", False: "No"}, label=label, value=initial)
             elif kind in ("integer", "number"):

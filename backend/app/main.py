@@ -111,10 +111,37 @@ def install_integrity_triggers(connection):
             """)
 
 
+def install_read_indexes(connection):
+    """Add the indexes used by list filters and task counts to existing SQLite files."""
+    definitions = (
+        ("equipment_stock_type_status_lab", "equipment_units", "type_id, status, laboratory_id", "deleted_at IS NULL"),
+        ("equipment_stock_lab_type", "equipment_units", "laboratory_id, type_id, status", "deleted_at IS NULL"),
+        ("equipment_stock_status", "equipment_units", "status, type_id", "deleted_at IS NULL"),
+        ("equipment_stock_type_lab_status", "equipment_units", "type_id, laboratory_id, status", "deleted_at IS NULL"),
+        ("reservation_status_pickup", "reservations", "status, pickup_date", None),
+        ("reservation_status_page", "reservations", "status, reservation_id", None),
+        ("reservation_student_page", "reservations", "student_id, reservation_id", None),
+        ("reservation_unit_student_status", "reservations", "unit_id, student_id, status", None),
+        ("loan_student_page", "loans", "student_id, loan_id", None),
+        ("loan_active_unit", "loans", "unit_id", "returned_at IS NULL"),
+        ("loan_active_student", "loans", "student_id", "returned_at IS NULL"),
+        ("fine_loan_page", "fines", "loan_id, fine_id", None),
+        ("repair_status_page", "repair_tickets", "status, repair_ticket_id", None),
+        ("repair_unit_status", "repair_tickets", "unit_id, status", None),
+        ("restock_status_page", "restock_requests", "status, restock_request_id", None),
+        ("audit_entity_page", "audit_logs", "entity, audit_log_id", None),
+        ("student_name_page", "students", "last_name, first_name, student_id", None),
+    )
+    for name, table, columns, where in definitions:
+        predicate = f" WHERE {where}" if where else ""
+        connection.exec_driver_sql(f"CREATE INDEX IF NOT EXISTS ix_{name} ON {table} ({columns}){predicate}")
+
+
 if engine.dialect.name == "sqlite":
     with engine.begin() as connection:
         migrate_return_dates(connection)
         install_integrity_triggers(connection)
+        install_read_indexes(connection)
 
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

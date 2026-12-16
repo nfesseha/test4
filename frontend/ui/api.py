@@ -6,6 +6,9 @@ import httpx
 from nicegui import app, ui
 
 API = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
+_http = httpx.AsyncClient(base_url=API, timeout=15)
+app.on_shutdown(_http.aclose)
+
 
 # Foreign-key field -> endpoint used to populate a select.
 LOOKUPS = {
@@ -101,8 +104,7 @@ async def call(method: str, path: str, *, quiet: bool = False,
     """
     request_headers = auth_headers if auth_headers is not None else headers()
     try:
-        async with httpx.AsyncClient(base_url=API, timeout=15) as client:
-            response = await client.request(method, path, headers=request_headers, **kwargs)
+        response = await _http.request(method, path, headers=request_headers, **kwargs)
     except httpx.HTTPError:
         if not quiet:
             ui.notify("The booking service is unavailable. Try again.", type="negative")
@@ -124,12 +126,12 @@ async def call(method: str, path: str, *, quiet: bool = False,
 async def upload(path: str, filename: str, content: bytes, content_type: str):
     """Upload an image using the backend's multipart/form-data contract."""
     try:
-        async with httpx.AsyncClient(base_url=API, timeout=30) as client:
-            response = await client.post(
-                path,
-                headers=headers(),
-                files={"photo": (filename, content, content_type)},
-            )
+        response = await _http.post(
+            path,
+            headers=headers(),
+            files={"photo": (filename, content, content_type)},
+            timeout=30,
+        )
     except httpx.HTTPError:
         ui.notify("The booking service is unavailable. Try again.", type="negative")
         return False, None
