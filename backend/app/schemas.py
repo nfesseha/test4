@@ -79,13 +79,6 @@ class ReservationCreate(BaseModel):
     planned_return_at: date
 
 
-class FineCreate(BaseModel):
-    loan_id: int
-    type: Literal["late_return", "damage"]
-    amount: float = Field(gt=0)
-    reason: str | None = None
-
-
 class DamageReportInput(BaseModel):
     damage_description: str = Field(min_length=3, max_length=2000)
 
