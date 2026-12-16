@@ -3,7 +3,6 @@
 import os
 from pathlib import Path
 
-from fastapi import Request
 from nicegui import app, ui
 
 from ui.api import asset_url, call
@@ -24,7 +23,7 @@ if media.is_dir():
 
 
 @ui.page("/")
-async def index(request: Request, qr: str | None = None):
+async def index(qr: str | None = None):
     ui.add_head_html(f"<style>{STYLE}</style>")
     ui.colors(primary="#1b604e")
 
@@ -63,17 +62,15 @@ async def index(request: Request, qr: str | None = None):
     initials = "".join(word[0] for word in name.split()[:2]).upper() or account[0].upper()
 
     available = pages()
-    frontend_url = os.getenv("QR_PUBLIC_URL") or str(request.url.replace(query=""))
     initial_page = "Equipment" if qr else "Dashboard"
     nav_buttons = {}
 
     @ui.refreshable
-    async def body(page, status=None, type_id=None, scanned_label=None):
+    async def body(page, status=None, type_id=None, scanned_label=None, focus_lookup=False):
         if page == "Dashboard":
             await dashboard(open_page, details.get("first_name"))
         elif page == "Equipment":
-            await equipment_page(available, frontend_url=frontend_url, scanned_label=scanned_label,
-                                 initial_status=status, initial_type=type_id)
+            await equipment_page(available, scanned_label=scanned_label, initial_status=status, initial_type=type_id)
         elif page == "Audit log":
             await audit_page()
         elif page == "My profile":
@@ -83,9 +80,9 @@ async def index(request: Request, qr: str | None = None):
             if path in DIRECTORIES:
                 await directory_page(page, path, create, actions)
             else:
-                await list_view(page, path, create, actions, initial_status=status)
+                await list_view(page, path, create, actions, initial_status=status, focus_lookup=focus_lookup)
 
-    def open_page(page, status=None, type_id=None):
+    def open_page(page, status=None, type_id=None, *, focus_lookup=False):
         current_page.set_text(page)
         for label, button in nav_buttons.items():
             if label == page:
@@ -93,7 +90,7 @@ async def index(request: Request, qr: str | None = None):
             else:
                 button.classes(remove="nav-active").props(remove="aria-current")
         ui.run_javascript("if (window.innerWidth < 900) document.activeElement?.blur(); window.scrollTo(0, 0)")
-        body.refresh(page, status, type_id)
+        body.refresh(page, status, type_id, scanned_label=None, focus_lookup=focus_lookup)
 
     with ui.dialog() as sign_out_dialog, ui.card().classes("form-card"):
         ui.label("Sign out?").classes("section-title")
@@ -105,7 +102,7 @@ async def index(request: Request, qr: str | None = None):
         with ui.row().classes("items-center no-wrap gap-3"):
             ui.button(icon="menu", on_click=lambda: drawer.toggle()).props('flat round aria-label="Toggle navigation"')
             ui.image("/workspace-media/labreserve-logo.svg").classes("app-header-logo").props(
-                'alt="LabReserve — University laboratories"'
+                'alt="LabReserve"'
             )
             current_page = ui.label(initial_page).classes("header-page").props('aria-live="polite"')
         with ui.row().classes("items-center no-wrap gap-3"):
@@ -122,7 +119,7 @@ async def index(request: Request, qr: str | None = None):
     with ui.left_drawer(bordered=True).props(":breakpoint=900 :width=236").classes("app-drawer") as drawer:
         with ui.element("div").classes("brand"):
             ui.image("/workspace-media/labreserve-logo-inverse.svg").classes("brand-logo").props(
-                'alt="LabReserve — University laboratories"'
+                'alt="LabReserve"'
             )
 
         async def navigate(page):

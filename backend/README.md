@@ -59,7 +59,10 @@ Important endpoints include:
 - `GET /equipment-types`, `GET /equipment-units`
 - `POST /reservations`, `PATCH /reservations/{id}/decision`
 - `POST /loans/issue/{reservation_id}`, `POST /loans/{id}/return`
-- `GET /fines` for charges recorded during returns
+- `GET /fines` for charges recorded during returns. Managers can get totals with `GET /fines/summary`.
+- `POST /equipment-types/{id}/specifications` replaces specifications with a manager's multipart `file` containing a JSON object up to 1 MB.
+- `POST /reservations/{id}/qr-label` generates a plain-text QR label for the student's own reservation. `POST /equipment-units/{id}/qr-label` generates a plain-text unit label for staff. Clients using the equipment endpoint with `frontend_url` can still request the older URL format.
+- `GET /reservations?reservation_id={id}` matches one exact reservation. `GET /loans?unit_id={id}&active_only=true` finds the active loan for a physical unit.
 - `GET /repair-tickets`, `GET /restock-requests`
 
 See `/docs` for the live OpenAPI contract.

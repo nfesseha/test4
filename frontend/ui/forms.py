@@ -90,36 +90,108 @@ def relevant(role: str, name: str) -> tuple[bool, str | None]:
     return True, None
 
 
-def image_upload(path: str, title: str, done=None):
-    """Open a file picker and send the selected image to an upload endpoint."""
+IMAGE_ACCEPT = "image/jpeg,image/png,image/webp"
+IMAGE_LIMIT = 5 * 1024 * 1024
+JSON_ACCEPT = ".json,application/json"
+JSON_LIMIT = 1024 * 1024
+
+
+def file_picker(label, accept, limit, on_select):
+    """Stage a file in the form until the user confirms the action."""
+    with ui.column().classes("w-full gap-1"):
+        selected = ui.label("No file selected").classes("profile-help").props('role="status"')
+
+        def select_file(event):
+            on_select((event.name, event.content.read(), event.type or "application/octet-stream"))
+            selected.set_text(event.name)
+            picker.reset()
+            clear.set_visibility(True)
+
+        def clear_file():
+            on_select(None)
+            selected.set_text("No file selected")
+            clear.set_visibility(False)
+
+        picker = ui.upload(
+            label=label, on_upload=select_file, max_file_size=limit, auto_upload=True,
+            on_rejected=lambda: ui.notify("Choose a supported file within the size limit.", type="warning"),
+        ).props(f'accept="{accept}" hide-upload-btn').classes("w-full")
+        clear = ui.button("Clear selection", on_click=clear_file).props("flat dense no-caps")
+        clear.set_visibility(False)
+
+
+def specifications_from_file(file):
+    if not file:
+        return None
+    name, content, _ = file
+    if not name.lower().endswith(".json"):
+        raise ValueError("Choose a .json specifications file.")
+    try:
+        specifications = json.loads(content)
+        json.dumps(specifications, allow_nan=False, ensure_ascii=False).encode("utf-8")
+    except (ValueError, RecursionError):
+        raise ValueError("Specifications must contain a valid JSON object.") from None
+    if not isinstance(specifications, dict):
+        raise ValueError("Specifications must contain a valid JSON object.")
+    return specifications
+
+
+def confirm_file_upload(path, title, *, accept, limit, help_text, field="photo", done=None):
+    """Let the user confirm or cancel before changing the saved file."""
+    file = None
     with record_dialog("form-card") as dialog:
         ui.label(title).classes("section-title")
-        ui.label("JPG, PNG or WEBP · maximum 5 MB").classes("text-sm text-gray-500")
+        ui.label(help_text).classes("profile-help")
 
-        async def handle_upload(event):
-            file_content = event.content.read()
-            ok, _ = await send_upload(
-                path,
-                event.name,
-                file_content,
-                event.type or "application/octet-stream",
-            )
+        def stage(selection):
+            nonlocal file
+            file = selection
+            confirm.set_enabled(file is not None)
+
+        async def submit():
+            if file is None or not confirm.enabled:
+                return
+            confirm.disable()
+            confirm.props("loading")
+            cancel.disable()
+            dialog.props("persistent")
+            try:
+                ok, _ = await send_upload(path, *file, field=field)
+            finally:
+                if not confirm.is_deleted:
+                    confirm.enable()
+                    confirm.props(remove="loading")
+                    cancel.enable()
+                    dialog.props(remove="persistent")
             if ok:
                 dialog.close()
-                ui.notify("Image uploaded", type="positive")
+                ui.notify("File uploaded", type="positive")
                 if done:
                     result = done()
                     if hasattr(result, "__await__"):
                         await result
 
-        ui.upload(
-            on_upload=handle_upload,
-            on_rejected=lambda: ui.notify("Choose a JPG, PNG or WEBP image up to 5 MB.", type="warning"),
-            auto_upload=True,
-            max_file_size=5 * 1024 * 1024,
-        ).props("accept=image/jpeg,image/png,image/webp").classes("w-full")
-        ui.button("Close", on_click=dialog.close).props("flat")
+        file_picker("Choose a file", accept, limit, stage)
+        with ui.row().classes("w-full justify-end gap-2"):
+            cancel = ui.button("Cancel", on_click=dialog.close).props("flat no-caps")
+            confirm = ui.button("Confirm upload", icon="upload", on_click=submit).props("unelevated no-caps")
+            confirm.disable()
     dialog.open()
+
+
+def image_upload(path: str, title: str, done=None):
+    confirm_file_upload(
+        path, title, accept=IMAGE_ACCEPT, limit=IMAGE_LIMIT,
+        help_text="JPG, PNG or WebP up to 5 MB.", done=done,
+    )
+
+
+def specifications_upload(type_id, done=None):
+    confirm_file_upload(
+        f"/equipment-types/{type_id}/specifications", "Upload specifications",
+        accept=JSON_ACCEPT, limit=JSON_LIMIT, help_text="Choose a .json file up to 1 MB.",
+        field="file", done=done,
+    )
 
 
 async def form(method: str, template: str, title: str, *, ids=None, row=None, done=None):
@@ -165,6 +237,8 @@ async def form(method: str, template: str, title: str, *, ids=None, row=None, do
                 continue
             if user_create and name == "must_change_password":
                 continue
+            if name == "specs" and template.startswith("/equipment-types"):
+                continue
             required = (
                 name in required_fields
                 or (reservation_create and name == "pickup_date")
@@ -183,7 +257,6 @@ async def form(method: str, template: str, title: str, *, ids=None, row=None, do
                 "unit_id": "Equipment unit", "student_id": "Student", "loan_id": "Loan",
                 "type_id": "Equipment type", "category_id": "Category", "laboratory_id": "Laboratory",
                 "study_program_id": "Study program", "planned_return_at": "Planned return date",
-                "specs": "Specifications (JSON)",
             }.get(name, name.replace("_", " ").capitalize())
             label = field_label + (" *" if required else "")
             initial = (row or {}).get(name, schema.get("default"))
@@ -309,10 +382,10 @@ async def form(method: str, template: str, title: str, *, ids=None, row=None, do
                     try:
                         value = json.loads(value)
                     except (TypeError, ValueError):
-                        ui.notify("Enter specifications as a JSON object.", type="warning")
+                        ui.notify("Enter a valid JSON object.", type="warning")
                         return
                     if not isinstance(value, dict):
-                        ui.notify("Enter specifications as a JSON object.", type="warning")
+                        ui.notify("Enter a valid JSON object.", type="warning")
                         return
                 (query if where == "query" else body)[name] = value
 

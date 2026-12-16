@@ -13,7 +13,6 @@ def account_screen(title):
         with ui.card().classes("w-full max-w-md p-8"):
             ui.image("/workspace-media/labreserve-logo.svg").classes("w-56")
             ui.label(title).classes("text-2xl font-semibold")
-            ui.label("University laboratory equipment booking").classes("text-grey-7")
             yield
 
 

@@ -1,4 +1,5 @@
 from base64 import b64encode
+import json
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -10,7 +11,7 @@ from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, UploadFile
-from sqlalchemy import String, cast, func, select, update
+from sqlalchemy import String, case, cast, func, select, update
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
@@ -44,6 +45,8 @@ PROFILE_UPLOAD_DIR = UPLOAD_DIR / "profiles"
 EQUIPMENT_UPLOAD_DIR = UPLOAD_DIR / "equipment"
 ALLOWED_IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
+MAX_SPECIFICATIONS_SIZE = 1024 * 1024
+MAX_RECORD_ID = 2**63 - 1
 
 
 def log(db, user, action, entity, entity_id, details=None):
@@ -560,7 +563,7 @@ def update_equipment_type(type_id: int, data: EquipmentTypeCreate, db: Session =
                           actor: User = Depends(allow_roles("manager"))):
     item = db.get(EquipmentType, type_id)
     if not item: raise HTTPException(404, "Equipment type not found")
-    for key, value in data.model_dump().items():
+    for key, value in data.model_dump(exclude_unset=True).items():
         setattr(item, key, value)
     log(db, actor, "update", "equipment_type", type_id); db.commit()
     return item
@@ -607,6 +610,38 @@ def upload_equipment_image(type_id: int, photo: UploadFile = File(...), db: Sess
     log(db, actor, "upload_image", "equipment_type", type_id)
     db.commit()
     return {"image_path": item.image_path}
+
+
+@router.post("/equipment-types/{type_id}/specifications")
+def upload_equipment_specifications(
+    type_id: int, file: UploadFile = File(...), db: Session = Depends(get_db),
+    actor: User = Depends(allow_roles("manager")),
+):
+    item = db.get(EquipmentType, type_id)
+    if not item:
+        raise HTTPException(404, "Equipment type not found")
+    if not (file.filename or "").lower().endswith(".json"):
+        raise HTTPException(415, "Choose a .json file")
+    content = file.file.read(MAX_SPECIFICATIONS_SIZE + 1)
+    if len(content) > MAX_SPECIFICATIONS_SIZE:
+        raise HTTPException(413, "Specifications must be 1 MB or smaller")
+
+    def reject_constant(value):
+        raise ValueError(f"{value} is not valid JSON")
+
+    try:
+        specifications = json.loads(content, parse_constant=reject_constant)
+        # Reject numeric overflow and malformed Unicode before storage or download.
+        json.dumps(specifications, allow_nan=False, ensure_ascii=False).encode("utf-8")
+    except (ValueError, RecursionError):
+        raise HTTPException(422, "Specifications must contain a valid JSON object") from None
+    if not isinstance(specifications, dict):
+        raise HTTPException(422, "Specifications must contain a valid JSON object")
+
+    item.specs = specifications
+    log(db, actor, "upload_specifications", "equipment_type", type_id)
+    db.commit()
+    return {"type_id": type_id}
 
 
 @router.post("/equipment-units")
@@ -665,9 +700,16 @@ class QRLabelRequest(BaseModel):
     frontend_url: HttpUrl
 
 
+def qr_svg(payload: str) -> str:
+    image = qrcode.make(payload, image_factory=SvgPathFillImage)
+    svg = BytesIO()
+    image.save(svg)
+    return b64encode(svg.getvalue()).decode("ascii")
+
+
 @router.post("/equipment-units/{unit_id}/qr-label")
 def equipment_qr_label(
-    unit_id: int, data: QRLabelRequest, db: Session = Depends(get_db),
+    unit_id: int, data: QRLabelRequest | None = None, db: Session = Depends(get_db),
     actor: User = Depends(qr_staff),
 ):
     if not db.get(EquipmentUnit, unit_id):
@@ -682,12 +724,12 @@ def equipment_qr_label(
         log(db, actor, "create_qr_label", "equipment_unit", unit_id)
     db.commit()
 
-    base = urlsplit(str(data.frontend_url))
-    scan_url = urlunsplit((base.scheme, base.netloc, base.path, urlencode({"qr": label_id}), ""))
-    image = qrcode.make(scan_url, image_factory=SvgPathFillImage)
-    svg = BytesIO()
-    image.save(svg)
-    return {"label_id": label_id, "svg": b64encode(svg.getvalue()).decode("ascii")}
+    payload = f"Equipment: {unit_id}"
+    if data is not None:
+        # Keep the existing URL format available for older clients.
+        base = urlsplit(str(data.frontend_url))
+        payload = urlunsplit((base.scheme, base.netloc, base.path, urlencode({"qr": label_id}), ""))
+    return {"label_id": label_id, "payload": payload, "svg": qr_svg(payload)}
 
 
 @router.get("/equipment/qr/{label_id}")
@@ -803,10 +845,14 @@ def create_reservation(data: ReservationCreate, db: Session = Depends(get_db), a
 
 @router.get("/reservations")
 def list_reservations(window: Annotated[ListWindow, Depends()],
-                      reservation_prefix: str = Query("", max_length=20), db: Session = Depends(get_db), actor: User = Depends(current_user)):
+                      reservation_prefix: str = Query("", max_length=20),
+                      reservation_id: int | None = Query(None, ge=1, le=MAX_RECORD_ID),
+                      db: Session = Depends(get_db), actor: User = Depends(current_user)):
     expire_reservations(db)
     query = with_record_names(Reservation)
-    if reservation_prefix:
+    if reservation_id is not None:
+        query = query.where(Reservation.reservation_id == reservation_id)
+    elif reservation_prefix:
         query = query.where(cast(Reservation.reservation_id, String).startswith(reservation_prefix, autoescape=True))
     if actor.role == "student":
         profile = student_profile(db, actor.user_id)
@@ -829,6 +875,19 @@ def get_reservation(reservation_id: int, db: Session = Depends(get_db), actor: U
     elif actor.role not in ("manager", "laboratory_technician"):
         raise HTTPException(403, "You cannot view reservations")
     return named_detail(db, with_record_names(Reservation).where(Reservation.reservation_id == reservation_id))
+
+
+@router.post("/reservations/{reservation_id}/qr-label")
+def reservation_qr_label(
+    reservation_id: int, db: Session = Depends(get_db),
+    actor: User = Depends(allow_roles("student")),
+):
+    profile = student_profile(db, actor.user_id)
+    reservation = db.get(Reservation, reservation_id)
+    if not reservation or not profile or reservation.student_id != profile.student_id:
+        raise HTTPException(404, "Reservation not found")
+    payload = f"Reservation: {reservation.reservation_id}"
+    return {"payload": payload, "svg": qr_svg(payload)}
 
 
 @router.patch("/reservations/{reservation_id}/decision")
@@ -896,7 +955,8 @@ def issue_loan(reservation_id: int, db: Session = Depends(get_db),
 
 
 @router.get("/loans")
-def list_loans(window: Annotated[ListWindow, Depends()], unit_id: int | None = None, active_only: bool = False,
+def list_loans(window: Annotated[ListWindow, Depends()],
+               unit_id: int | None = Query(None, ge=1, le=MAX_RECORD_ID), active_only: bool = False,
                db: Session = Depends(get_db), actor: User = Depends(current_user)):
     query = with_record_names(Loan)
     if unit_id is not None:
@@ -987,6 +1047,22 @@ def list_fines(window: Annotated[ListWindow, Depends()], db: Session = Depends(g
     elif actor.role not in ("manager", "laboratory_technician"):
         raise HTTPException(403, "You cannot view fines")
     return record_page(db, query, Fine, Fine.fine_id, window)
+
+
+@router.get("/fines/summary")
+def fine_summary(db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
+    paid = Fine.paid_at.is_not(None) & Fine.waived_at.is_(None)
+    unpaid = Fine.paid_at.is_(None) & Fine.waived_at.is_(None)
+    total, paid_count, unpaid_count, collected = db.execute(select(
+        func.count(Fine.fine_id),
+        func.count(case((paid, 1))),
+        func.count(case((unpaid, 1))),
+        func.coalesce(func.sum(case((paid, Fine.amount), else_=0)), 0),
+    )).one()
+    return {
+        "total": total, "paid": paid_count, "unpaid": unpaid_count,
+        "waived": total - paid_count - unpaid_count, "collected": round(collected, 2),
+    }
 
 
 @router.get("/fines/{fine_id}")

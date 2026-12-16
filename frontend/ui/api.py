@@ -123,13 +123,13 @@ async def call(method: str, path: str, *, quiet: bool = False,
     return False, data
 
 
-async def upload(path: str, filename: str, content: bytes, content_type: str):
-    """Upload an image using the backend's multipart/form-data contract."""
+async def upload(path: str, filename: str, content: bytes, content_type: str, *, field="photo"):
+    """Send a confirmed file to the backend using multipart/form-data."""
     try:
         response = await _http.post(
             path,
             headers=headers(),
-            files={"photo": (filename, content, content_type)},
+            files={field: (filename, content, content_type)},
             timeout=30,
         )
     except httpx.HTTPError:

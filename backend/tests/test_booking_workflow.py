@@ -1,4 +1,6 @@
+from base64 import b64decode
 from datetime import timedelta
+from xml.etree import ElementTree
 
 import pytest
 from fastapi.testclient import TestClient
@@ -80,6 +82,17 @@ def test_reservations_carry_names_and_cancelling_a_pending_request_preserves_the
     assert client.post("/reservations", headers=headers[4], json=request).status_code == 409
     second = client.post("/reservations", headers=headers[5], json=request).json()
     assert client.get(f"/reservations/{reservation_id}", headers=headers[5]).status_code == 404
+    label_endpoint = f"/reservations/{reservation_id}/qr-label"
+    label = client.post(label_endpoint, headers=headers[4]).raise_for_status().json()
+    assert label["payload"] == f"Reservation: {reservation_id}"
+    assert ElementTree.fromstring(b64decode(label["svg"])).tag.endswith("}svg")
+    assert client.post(label_endpoint, headers=headers[5]).status_code == 404
+    assert client.post(label_endpoint, headers=headers[2]).status_code == 403
+    lookup = {"reservation_id": reservation_id, "limit": 1}
+    matches = client.get("/reservations", params=lookup, headers=headers[2]).raise_for_status().json()
+    assert [row["reservation_id"] for row in matches["items"]] == [reservation_id]
+    assert not matches["has_more"]
+    assert client.get("/reservations", params=lookup, headers=headers[5]).json()["items"] == []
 
     assert client.patch(
         f"/reservations/{reservation_id}/decision", headers=headers[1], params={"decision": "approved"}
@@ -116,6 +129,7 @@ def test_damage_return_repair_fine_and_restock_keep_related_records_consistent(b
 
     returned = client.post(f"/loans/{loan}/return", headers=headers[2], json={"return_condition": "damaged"})
     assert returned.json()["equipment_status"] == "in_repair"
+    assert client.get("/loans", headers=headers[2], params={"unit_id": 1, "active_only": True}).json() == []
     assert client.post(f"/loans/{loan}/return", headers=headers[2], json={"return_condition": "good"}).status_code == 404
     repairs = client.get("/repair-tickets", headers=headers[3]).json()
     assert len(repairs) == 1
@@ -141,7 +155,16 @@ def test_damage_return_repair_fine_and_restock_keep_related_records_consistent(b
     assert history.json()["fines"][0]["fine_id"] == fine
     assert client.get("/students/40/history", headers=headers[4]).status_code == 403
     assert client.get("/students/40/history", headers=headers[3]).status_code == 403
+    summary = "/fines/summary"
+    assert client.get(summary, headers=headers[4]).status_code == 403
+    assert client.get(summary, headers=headers[2]).status_code == 403
+    assert client.get(summary, headers=headers[1]).json() == {
+        "total": 1, "paid": 0, "unpaid": 1, "waived": 0, "collected": 0.0,
+    }
     client.patch(f"/fines/{fine}/paid", headers=headers[2]).raise_for_status()
+    assert client.get(summary, headers=headers[1]).json() == {
+        "total": 1, "paid": 1, "unpaid": 0, "waived": 0, "collected": 15.0,
+    }
     assert client.patch(f"/fines/{fine}/waive", headers=headers[1], params={"reason": "Resolved"}).status_code == 409
     assert client.get("/fines", headers=headers[5]).json() == []
 
@@ -185,6 +208,36 @@ def test_late_return_creates_a_two_euro_per_day_fine(booking_client, monkeypatch
     fine = client.get("/fines", headers=headers[4]).json()[0]
     assert fine["amount"] == 4.0
     assert fine["reason"] == "Returned 2 day(s) late (€2.00 per day)"
+    client.patch(f"/fines/{fine['fine_id']}/waive", headers=headers[1], params={"reason": "Waived in test"}).raise_for_status()
+    assert client.get("/fines/summary", headers=headers[1]).json() == {
+        "total": 1, "paid": 0, "unpaid": 0, "waived": 1, "collected": 0.0,
+    }
+
+
+def test_specifications_upload_is_manager_only_and_retains_previous_file_on_invalid_input(booking_client):
+    client, headers = booking_client
+    endpoint = "/equipment-types/1/specifications"
+    valid = {"file": ("meter.json", b'{"accuracy": "0.5%", "outputs": [1, 2]}', "application/json")}
+    assert client.post(endpoint, files=valid, headers=headers[2]).status_code == 403
+    assert client.post(endpoint, files=valid, headers=headers[4]).status_code == 403
+    assert client.post(endpoint, files=valid, headers=headers[1]).status_code == 200
+    for name, content, status in (
+        ("meter.txt", b"{}", 415),
+        ("meter.json", b"[]", 422),
+        ("meter.json", b'{"a":', 422),
+        ("meter.json", b'{"a": NaN}', 422),
+        ("meter.json", b'{"a": 1e500}', 422),
+        ("meter.json", b" " * (1024 * 1024 + 1), 413),
+    ):
+        result = client.post(endpoint, headers=headers[1], files={"file": (name, content, "application/json")})
+        assert result.status_code == status, result.text
+    edit = client.patch("/equipment-types/1", headers=headers[1], json={
+        "name": "Updated oscilloscope", "category_id": 1, "model_number": "OSC-1",
+    })
+    assert edit.status_code == 200
+    details = client.get("/equipment-types/1", headers=headers[4]).raise_for_status().json()
+    assert details["name"] == "Updated oscilloscope"
+    assert details["specs"] == {"accuracy": "0.5%", "outputs": [1, 2]}
 
 
 def test_role_permissions_match_their_workflows(booking_client):

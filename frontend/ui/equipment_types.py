@@ -8,10 +8,10 @@ from .equipment_units import equipment_units_page
 
 
 async def equipment_page(
-    available, *, frontend_url, scanned_label=None, initial_status=None, initial_type=None,
+    available, *, scanned_label=None, initial_status=None, initial_type=None,
 ):
     _, units_path, create_unit, unit_actions = available["Equipment"]
     await equipment_units_page(
-        "Equipment", units_path, create_unit, unit_actions, frontend_url=frontend_url,
-        scanned_label=scanned_label, initial_status=initial_status, initial_type=initial_type,
+        "Equipment", units_path, create_unit, unit_actions, scanned_label=scanned_label,
+        initial_status=initial_status, initial_type=initial_type,
     )

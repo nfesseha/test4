@@ -196,14 +196,17 @@ h1, h2, h3 { margin: 0; }
 .metric-arrow { margin-left: auto; color: #6a8576; }
 .metric-card:hover, .record-card:hover, .catalogue-card:hover { border-color: #a4beaf; box-shadow: 0 6px 20px rgb(22 57 43 / 8%); }
 
-.dashboard-operations-grid {
-    display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr);
-    gap: 14px;
-    width: 100%;
-    align-items: start;
+.dashboard-operations-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; }
+.exact-lookup, .fine-overview {
+    padding: 16px;
+    border: 1px solid var(--lr-line);
+    border-radius: 14px;
+    background: white;
 }
-.dashboard-student-operations { grid-template-columns: minmax(0, 1fr); }
+.exact-lookup { display: grid; gap: 7px; }
+.exact-lookup .q-input { min-width: min(100%, 12rem); }
+.fine-overview { display: grid; gap: 12px; }
+.fine-metric { padding: 14px; border-radius: 10px; background: #f8faf6; }
 .inventory-overview, .dashboard-queue-panel { padding: 17px; }
 .inventory-total { color: var(--lr-muted); font-size: 13px; }
 .inventory-bar { display: flex; height: 8px; overflow: hidden; margin: 16px 0 14px; background: var(--lr-soft); border-radius: 10px; }
@@ -338,7 +341,6 @@ h1, h2, h3 { margin: 0; }
 .auth-remembered .q-btn__content { justify-content: flex-start; }
 
 @media (max-width: 1050px) {
-    .dashboard-operations-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
     .workspace { padding: 22px 18px 34px; }
@@ -376,6 +378,8 @@ h1, h2, h3 { margin: 0; }
     .equipment-toolbar .q-input { flex-basis: 100%; }
 }
 @media print {
+    body:has(.qr-print-label) .q-layout { display: none !important; }
     body:has(.qr-print-label) * { visibility: hidden !important; }
     body:has(.qr-print-label) .qr-print-label, body:has(.qr-print-label) .qr-print-label * { visibility: visible !important; }
+    .qr-print-label { position: fixed !important; inset: 12mm auto auto 12mm; width: 68mm !important; }
 }

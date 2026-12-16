@@ -95,10 +95,7 @@ async def dashboard(open_page, first_name=None):
                 metric("Restock requests", "inventory_2", counts["restock"], lambda: open_page("Restocking", "proposed"))
                 metric("Awaiting delivery", "local_shipping", counts["awaiting_delivery"], lambda: open_page("Restocking", "approved"))
 
-    operations_class = "dashboard-operations-grid"
-    if student or not counts["equipment"]:
-        operations_class += " dashboard-student-operations"
-    with ui.element("section").classes(operations_class):
+    with ui.element("section").classes("dashboard-operations-grid"):
         if not student and counts["equipment"]:
             inventory_overview(summary["inventory"], counts["equipment"])
         with ui.element("section").classes("dashboard-queue-panel"):
@@ -106,7 +103,12 @@ async def dashboard(open_page, first_name=None):
             with ui.row().classes("w-full items-center justify-between"):
                 with ui.element("h2").classes("section-title"):
                     ui.label("Repair queue" if maintenance else "My reservations" if student else "Reservation queue")
-                ui.button("View all", icon="east", on_click=lambda: open_page(queue_page)).props("flat no-caps")
+                with ui.row().classes("items-center gap-2"):
+                    if is_role("manager", "lab"):
+                        ui.button("Find reservation", icon="qr_code_scanner", on_click=lambda: open_page(
+                            "Reservations", focus_lookup=True,
+                        )).props("outline no-caps")
+                    ui.button("View all", icon="east", on_click=lambda: open_page(queue_page)).props("flat no-caps")
             if summary["queue"]:
                 icon, path, _, actions = pages()[queue_page]
                 record_cards(summary["queue"], path, icon, actions, dashboard.refresh, compact=True)

@@ -62,6 +62,13 @@ def main():
         student.get_by_role("button", name="Change photo").click()
         dialog = student.locator(".q-dialog")
         dialog.locator('input[type="file"]').set_input_files(str(SAMPLE_PROFILE_IMAGE))
+        expect(dialog.get_by_text(SAMPLE_PROFILE_IMAGE.name)).to_be_visible()
+        expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(dialog).not_to_be_visible()
+        student.get_by_role("button", name="Change photo").click()
+        dialog.locator('input[type="file"]').set_input_files(str(SAMPLE_PROFILE_IMAGE))
+        dialog.get_by_role("button", name="Confirm upload").click()
         # The helper closes the dialog only after the backend accepts the image.
         expect(dialog).not_to_be_visible(timeout=30_000)
         student.reload(wait_until="domcontentloaded")

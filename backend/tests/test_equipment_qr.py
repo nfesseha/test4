@@ -50,6 +50,12 @@ def test_equipment_qr_lookup_returns_current_status_and_printing_requires_staff(
             assert client.post(url, json=data, headers=manager).json() == first.json()
             assert ElementTree.fromstring(b64decode(first.json()["svg"])).tag.endswith("}svg")
 
+            printed = client.post(url, headers=manager).raise_for_status().json()
+            assert printed["payload"] == "Equipment: 42"
+            assert printed["svg"] != first.json()["svg"]
+            assert printed["label_id"] == first.json()["label_id"]
+            assert client.post(url, headers=student).status_code == 403
+
             lookup = f"/equipment/qr/{first.json()['label_id']}"
             available = {"unit_id": 42, "status": "available", "can_request": True}
             assert client.get(lookup, headers=manager).json() == available

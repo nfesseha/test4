@@ -59,6 +59,15 @@ Open [LabReserve](http://127.0.0.1:8080/). The [API documentation](http://127.0.
 
 For custom database and authentication settings, see the [backend configuration](backend/README.md#requirements-and-configuration).
 
+## Equipment files and QR labels
+
+- Managers can replace equipment images or upload specifications from **Equipment → Details**. Choose a file, then select **Confirm upload**. Specifications are available as a JSON download.
+- Managers can open **Fines** to see total collections and counts for paid, unpaid, and waived fines.
+- Students can print or download a QR label from a reservation card. Laboratory technicians can enter its ID or the full scanned text in **Reservations → Find reservation**. The dashboard queue has a shortcut to this lookup.
+- For returns, scan the label on the physical unit. Enter its ID or the full scanned text in **Loans → Find active loan**, then open the matched loan and select **Return**.
+
+New labels contain plain text such as `Reservation: 42` or `Equipment: 87`. The ID is also printed below the equipment name.
+
 ## Tests
 
 ```bash

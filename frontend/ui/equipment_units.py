@@ -11,10 +11,12 @@ from nicegui import ui
 from .api import call, headers, is_role, pk, upload as send_upload
 from .audit import label
 from .components import record_dialog, details_list, empty_state, equipment_media, heading, status_name, status_pill
-from .forms import form
+from .forms import (
+    IMAGE_ACCEPT, IMAGE_LIMIT, JSON_ACCEPT, JSON_LIMIT, file_picker, form, image_upload,
+    specifications_from_file, specifications_upload,
+)
 from .pagination import paged_results
-from .qr_labels import qr_label_controls
-
+from .qr_labels import print_qr_label, scanned_id
 
 
 def scan_label_id(payload: str) -> UUID:
@@ -26,6 +28,26 @@ def scan_label_id(payload: str) -> UUID:
         match = re.search(r"[?&_]+qr[=)]([0-9a-f/-]+)$", raw, re.IGNORECASE)
         raw = match.group(1).replace("/", "-") if match else ""
     return UUID(raw.removeprefix("lab-equipment:v1:"))
+
+
+def equipment_scan_id(payload):
+    try:
+        return scanned_id(payload, "Equipment")
+    except ValueError:
+        return scan_label_id(payload)
+
+
+def download_specifications(specifications, name, type_id):
+    if specifications is None:
+        return
+    filename = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-") or f"equipment-{type_id}"
+    ui.button(
+        "Download specifications", icon="download",
+        on_click=lambda: ui.download(
+            json.dumps(specifications, indent=2, ensure_ascii=False).encode("utf-8"),
+            filename=f"{filename}-specifications.json", media_type="application/json",
+        ),
+    ).props("outline no-caps")
 
 
 async def add_equipment_dialog(done):
@@ -86,7 +108,14 @@ async def add_equipment_dialog(done):
         stock_dialog.open()
 
     def open_new_equipment_dialog():
-        image_file = {"name": None, "content": None, "type": None}
+        files = {}
+
+        def select_image(file):
+            files["image"] = file
+
+        def select_specifications(file):
+            files["specifications"] = file
+
         with record_dialog("form-card add-equipment-dialog") as new_dialog:
             ui.label("Add new equipment").classes("section-title")
             ui.label("Create a catalogue entry, then add its physical units.").classes("profile-help")
@@ -95,18 +124,11 @@ async def add_equipment_dialog(done):
             manufacturer = ui.input("Manufacturer").props("outlined").classes("w-full")
             model = ui.input("Model number *").props("outlined").classes("w-full")
             description = ui.textarea("Description").props("outlined autogrow").classes("w-full")
-            specs = ui.textarea("Specifications (JSON object)").props("outlined autogrow").classes("w-full")
+            file_picker("Specifications (.json, optional)", JSON_ACCEPT, JSON_LIMIT, select_specifications)
             with ui.row().classes("w-full gap-3"):
                 loan_days = ui.number("Default loan days", value=7, min=1, max=15).props("outlined").classes("flex-1")
                 training = ui.checkbox("Training required")
-            image_picker = ui.upload(
-                label="Equipment photo (optional)",
-                on_upload=lambda event: image_file.update({
-                    "name": event.name, "content": event.content.read(),
-                    "type": event.type or "application/octet-stream",
-                }),
-                auto_upload=True, max_file_size=5 * 1024 * 1024,
-            ).props("accept=image/jpeg,image/png,image/webp").classes("w-full")
+            file_picker("Equipment photo (optional)", IMAGE_ACCEPT, IMAGE_LIMIT, select_image)
             quantity = ui.number("Quantity to add *", value=1, min=1, step=1).props("outlined").classes("w-full")
             laboratory = ui.select(
                 lab_options, label="Laboratory", value=next(iter(lab_options)),
@@ -120,12 +142,7 @@ async def add_equipment_dialog(done):
                         raise ValueError("Enter a quantity greater than zero.")
                     if not category.value or not name.value.strip() or not model.value.strip():
                         raise ValueError("Choose a category and enter an equipment name and model number.")
-                    try:
-                        specifications = json.loads(specs.value or "{}")
-                    except json.JSONDecodeError as error:
-                        raise ValueError("Specifications must be valid JSON.") from error
-                    if not isinstance(specifications, dict):
-                        raise ValueError("Specifications must be a JSON object.")
+                    specifications = specifications_from_file(files.get("specifications"))
 
                     created, result = await call("POST", "/equipment-types", json={
                         "category_id": category.value, "name": name.value.strip(),
@@ -138,11 +155,8 @@ async def add_equipment_dialog(done):
                     if not created:
                         return
                     type_id = result["type_id"]
-                    if image_file["content"] is not None:
-                        uploaded, _ = await send_upload(
-                            f"/equipment-types/{type_id}/image", image_file["name"],
-                            image_file["content"], image_file["type"],
-                        )
+                    if image_file := files.get("image"):
+                        uploaded, _ = await send_upload(f"/equipment-types/{type_id}/image", *image_file)
                         if not uploaded:
                             return
 
@@ -236,7 +250,7 @@ async def add_equipment_dialog(done):
 
 @ui.refreshable
 async def equipment_units_page(
-    title, path, create, actions, *, frontend_url, scanned_label=None,
+    title, path, create, actions, *, scanned_label=None,
     initial_status=None, initial_type=None, show_title=True,
 ):
     can_print = is_role("manager", "lab", "maint")
@@ -325,23 +339,28 @@ async def equipment_units_page(
         if report is None:
             report = lambda message: ui.notify(message, type="warning")
         try:
-            label_id = scan_label_id(payload)
+            label_id = equipment_scan_id(payload)
         except ValueError:
             report("This code is not an equipment label. Scan a label printed from this app.")
             return False
-        found, resolved = await call(
-            "GET", f"/equipment/qr/{label_id}", quiet=True, params={"include_details": True}
-        )
+        if isinstance(label_id, int):
+            found, unit = await call("GET", f"{path}/{label_id}", quiet=True)
+            can_request = found and not unit.get("deleted_at") and unit["status"] == "available"
+        else:
+            found, resolved = await call(
+                "GET", f"/equipment/qr/{label_id}", quiet=True, params={"include_details": True}
+            )
+            unit = resolved["unit"] if found else resolved
+            can_request = found and resolved["can_request"]
         if not found:
-            if isinstance(resolved, dict) and resolved.get("detail") == "Equipment label not found":
-                report("This label was not found in the current inventory.")
+            if isinstance(unit, dict) and unit.get("detail") in ("Equipment label not found", "Equipment unit not found"):
+                report("This equipment unit was not found in the current inventory.")
             else:
                 report("Equipment lookup failed. Check your connection or sign in again.")
             return False
-        unit = resolved["unit"]
         if on_resolved is not None:
             on_resolved()
-        show_details(unit_entry(unit), can_request=resolved["can_request"])
+        show_details(unit_entry(unit), can_request=can_request)
         return True
 
     def scan_dialog():
@@ -378,7 +397,10 @@ async def equipment_units_page(
 
             async def scan_changed(event):
                 try:
-                    scan_label_id(event.value or "")
+                    value = str(event.value or "").strip()
+                    if value.isdecimal():
+                        return
+                    equipment_scan_id(value)
                 except ValueError:
                     feedback.set_text(
                         "Code received. Select Find unit if it doesn’t open automatically."
@@ -423,13 +445,10 @@ async def equipment_units_page(
                     ("Description", unit.get("equipment_description")),
                     ("Loan period", f"{unit['default_loan_days']} days" if unit.get("default_loan_days") else None),
                     ("Training", "Required" if unit.get("requires_training") else None),
-                    *((key.replace("_", " ").capitalize(), value)
-                      for key, value in (unit.get("equipment_specs") or {}).items()
-                      if key not in {"verification_status", "source_id", "source_title", "source_url",
-                                     "sample_policy_values", "campuses", "programmes"}),
                 ))
             else:
                 details_list((
+                    ("Unit ID", unit["id"]),
                     ("Laboratory", laboratory),
                     ("Storage location", location),
                     ("Condition", label(unit.get("condition") or "Unknown")),
@@ -444,10 +463,14 @@ async def equipment_units_page(
                 dialog.close()
                 await handler(unit, refresh_inventory)
 
-            if can_print and not unit.get("deleted_at"):
-                qr_label_controls(path, unit["id"], name, "Unit", frontend_url)
+            async def open_label():
+                dialog.close()
+                await print_qr_label(path, unit["id"], name)
 
-            with ui.row().classes("gap-2"):
+            with ui.row().classes("w-full gap-2"):
+                download_specifications(unit.get("equipment_specs"), name, unit.get("type_id"))
+                if can_print and not unit.get("deleted_at"):
+                    ui.button("QR label", icon="qr_code", on_click=open_label).props("outline no-caps")
                 for action, icon, handler, visible in actions:
                     if not unit.get("deleted_at") and visible(unit) and (action != "Reserve" or can_request):
                         title = "Request to borrow" if action == "Reserve" else action
@@ -487,24 +510,28 @@ async def equipment_units_page(
                 ("Default loan period", f'{equipment.get("default_loan_days")} days' if equipment.get("default_loan_days") else None),
                 ("Training required", "Yes" if equipment.get("requires_training") else "No"),
                 ("Catalogue status", "Active" if equipment.get("is_active", True) else "Inactive"),
-                ("Specifications", json.dumps(equipment.get("specs") or {}, indent=2, ensure_ascii=False) if equipment.get("specs") else None),
             ))
 
             async def edit_equipment():
                 dialog.close()
                 await form("PATCH", "/equipment-types/{id}", "Edit equipment", ids=type_id, row=equipment, done=refresh_inventory)
 
+            def change_image():
+                dialog.close()
+                image_upload(f"/equipment-types/{type_id}/image", "Change equipment image", refresh_inventory)
+
+            def change_specifications():
+                dialog.close()
+                specifications_upload(type_id, refresh_inventory)
+
+            with ui.row().classes("w-full items-center gap-2"):
+                download_specifications(equipment.get("specs"), equipment["name"], type_id)
+                if is_role("manager"):
+                    ui.button("Change image", icon="image", on_click=change_image).props("outline no-caps")
+                    ui.button("Upload specifications", icon="upload_file", on_click=change_specifications).props(
+                        "outline no-caps"
+                    )
             with ui.row().classes("w-full justify-end gap-2"):
-                specifications = equipment.get("specs") or {}
-                filename = re.sub(r"[^a-z0-9]+", "-", equipment.get("name", "equipment").casefold()).strip("-") or f"equipment-{type_id}"
-                ui.button(
-                    "Download specifications", icon="download",
-                    on_click=lambda: ui.download(
-                        json.dumps(specifications, indent=2, ensure_ascii=False),
-                        f"{filename}-specifications.json",
-                        "application/json",
-                    ),
-                ).props("outline no-caps")
                 if is_role("manager") and equipment.get("is_active", True):
                     ui.button("Edit equipment", icon="edit", on_click=edit_equipment).props("unelevated no-caps")
                 ui.button("Close", on_click=dialog.close).props("flat no-caps")
@@ -550,7 +577,10 @@ async def equipment_units_page(
     async def search_changed(event):
         value = event.value or ""
         try:
-            scan_label_id(value)
+            if not value.strip().lower().startswith("equipment:"):
+                scan_label_id(value)
+            else:
+                scanned_id(value, "Equipment")
         except ValueError:
             await results()
         else:
