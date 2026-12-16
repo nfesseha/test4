@@ -138,14 +138,10 @@ def pages() -> dict:
 
     loan_actions = []
     if staff:
-        loan_actions.extend([
-            act("Return", "keyboard_return", "POST", "/loans/{id}/return",
-                lambda row: not row.get("returned_at")),
-            ("Add fine", "euro", lambda row, refresh: form(
-                "POST", "/fines", "Add fine",
-                row={"loan_id": row["id"]}, done=refresh,
-            ), always),
-        ])
+        loan_actions.append(act(
+            "Return", "keyboard_return", "POST", "/loans/{id}/return",
+            lambda row: not row.get("returned_at"),
+        ))
     elif student:
         loan_actions.append(act(
             "Report damage", "build", "POST", "/loans/{id}/damage",
@@ -161,7 +157,7 @@ def pages() -> dict:
     if manager:
         fine_actions.append(act("Waive", "money_off", "PATCH", "/fines/{id}/waive", unpaid))
     if staff or student:
-        result["Fines"] = ("euro", "/fines", staff, fine_actions)
+        result["Fines"] = ("euro", "/fines", False, fine_actions)
 
     if manager or lab or maint:
         repair_actions = []
