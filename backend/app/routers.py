@@ -1,0 +1,1199 @@
+from base64 import b64encode
+import os
+import secrets
+from datetime import datetime, timedelta, timezone
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import urlencode, urlsplit, urlunsplit
+from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
+from sqlalchemy import or_, select
+from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy.orm import Session
+
+import qrcode
+from pydantic import BaseModel, HttpUrl
+from qrcode.image.svg import SvgPathFillImage
+
+from app.database import get_db
+from app.dependencies import allow_roles, current_user, password_user
+from app.models import (
+    AuditLog, EquipmentCategory, EquipmentQRLabel, EquipmentType, EquipmentUnit, Fine, Laboratory,
+    Loan, Manager, MaintenanceTechnician, LaboratoryTechnician, RepairTicket,
+    Reservation, RestockRequest, Student, StudyProgram, User,
+)
+from app.read_models import equipment_type_query, named_detail, named_records, with_record_names
+from app.schemas import (
+    CategoryCreate, DamageReportInput, EquipmentTypeCreate, EquipmentUnitCreate, EquipmentUnitUpdate, FineCreate,
+    LaboratoryCreate, Login, PasswordChange, RepairCreate, ReservationCreate,
+    RestockCreate, ReturnInput, StudyProgramCreate, UserCreate, UserUpdate,
+)
+from app.security import create_token, hash_password, verify_password
+
+router = APIRouter()
+
+UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
+PROFILE_UPLOAD_DIR = UPLOAD_DIR / "profiles"
+EQUIPMENT_UPLOAD_DIR = UPLOAD_DIR / "equipment"
+ALLOWED_IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
+
+def log(db, user, action, entity, entity_id, details=None):
+    db.add(AuditLog(actor_user_id=user.user_id, action=action, entity=entity,
+                    entity_id=str(entity_id), details=details or {}))
+
+
+def loan_audit_details(db, loan):
+    unit = db.get(EquipmentUnit, loan.unit_id)
+    equipment = db.get(EquipmentType, unit.type_id) if unit else None
+    laboratory = db.get(Laboratory, unit.laboratory_id) if unit else None
+    borrower = db.get(Student, loan.student_id)
+    return {
+        "equipment": equipment.name if equipment else f"Unit #{loan.unit_id}",
+        "unit_id": loan.unit_id,
+        "laboratory": laboratory.name if laboratory else None,
+        "borrower": f"{borrower.first_name} {borrower.last_name}" if borrower else None,
+        "student_id": loan.student_id,
+        "reservation_id": loan.reservation_id,
+        "issued_at": loan.issued_at.isoformat(),
+        "due_at": loan.due_at.isoformat(),
+    }
+
+
+def student_profile(db, user_id):
+    return db.scalar(select(Student).where(Student.user_id == user_id))
+
+
+def as_utc(value, default_timezone):
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=default_timezone)
+    return value.astimezone(timezone.utc)
+
+
+def campus_today():
+    return datetime.now(ZoneInfo("Europe/Berlin")).date()
+
+
+def lock_inventory(db):
+    if db.bind.dialect.name == "sqlite":
+        connection = db.connection()
+        if not connection.connection.driver_connection.in_transaction:
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
+
+
+def expire_reservations(db):
+    query = select(Reservation).where(
+        Reservation.status.in_(("pending", "approved")),
+        Reservation.pickup_date < campus_today(),
+    )
+    if db.scalar(query.with_only_columns(Reservation.reservation_id).limit(1)) is None:
+        return
+    lock_inventory(db)
+    for item in db.scalars(query):
+        if item.status == "approved":
+            release_unit(db, item.unit_id)
+        item.status = "expired"
+        item.expiration_reason = "late pickup"
+    db.commit()
+
+
+def release_unit(db, unit_id):
+    unit = db.get(EquipmentUnit, unit_id)
+    if unit and unit.status == "reserved":
+        unit.status = "available"
+
+
+def open_repair(db, unit_id):
+    return db.scalar(select(RepairTicket).where(
+        RepairTicket.unit_id == unit_id,
+        RepairTicket.status.in_(("pending", "repaired", "unrepairable_proposed")),
+    ).limit(1))
+
+
+def active_loan(db, unit_id):
+    return db.scalar(select(Loan).where(Loan.unit_id == unit_id, Loan.returned_at.is_(None)))
+
+
+def reopen_unit_after_repair(db, unit_id):
+    unit = db.get(EquipmentUnit, unit_id)
+    if unit and not unit.deleted_at and not active_loan(db, unit_id):
+        unit.status = "available"
+
+
+def save_image(upload: UploadFile, folder: Path) -> str:
+    extension = ALLOWED_IMAGE_TYPES.get(upload.content_type or "")
+    if not extension:
+        raise HTTPException(400, "Upload a JPG, PNG or WEBP image")
+    content = upload.file.read(MAX_IMAGE_SIZE + 1)
+    if len(content) > MAX_IMAGE_SIZE:
+        raise HTTPException(413, "Image must be 5 MB or smaller")
+    valid = {
+        ".jpg": content.startswith(b"\xff\xd8\xff"),
+        ".png": content.startswith(b"\x89PNG\r\n\x1a\n"),
+        ".webp": content.startswith(b"RIFF") and content[8:12] == b"WEBP",
+    }
+    if not valid[extension]:
+        raise HTTPException(400, "The file does not match the selected image format")
+    folder.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid4().hex}{extension}"
+    (folder / filename).write_bytes(content)
+    return f"/uploads/{folder.name}/{filename}"
+
+
+@router.post("/auth/login")
+def login(data: Login, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == data.email))
+    if not user or not user.is_active or not verify_password(data.password, user.password_hash):
+        raise HTTPException(401, "Incorrect email or password")
+    user.last_login_at = datetime.now(timezone.utc)
+    log(db, user, "login", "user", user.user_id)
+    db.commit()
+    return {"access_token": create_token(user.user_id), "token_type": "bearer",
+            "must_change_password": user.must_change_password, "role": user.role}
+
+
+@router.get("/auth/me")
+def me(user: User = Depends(password_user)):
+    return {"user_id": user.user_id, "email": user.email, "role": user.role,
+            "must_change_password": user.must_change_password}
+
+
+@router.get("/profile")
+def profile(db: Session = Depends(get_db), user: User = Depends(password_user)):
+    result = {"user_id": user.user_id, "email": user.email, "role": user.role}
+    tables = {
+        "student": Student,
+        "laboratory_technician": LaboratoryTechnician,
+        "maintenance_technician": MaintenanceTechnician,
+        "manager": Manager,
+    }
+    table = tables.get(user.role)
+    if table:
+        item = db.scalar(select(table).where(table.user_id == user.user_id))
+        if item:
+            result["details"] = {key: value for key, value in item.__dict__.items() if not key.startswith("_")}
+            if isinstance(item, Student):
+                program = db.get(StudyProgram, item.study_program_id)
+                result["details"]["study_program"] = program.name if program else None
+            elif isinstance(item, (LaboratoryTechnician, MaintenanceTechnician)):
+                lab = db.get(Laboratory, item.laboratory_id)
+                result["details"]["laboratory"] = lab.name if lab else None
+    return result
+
+
+@router.get("/students")
+def list_students(db: Session = Depends(get_db),
+                  _=Depends(allow_roles("manager", "laboratory_technician"))):
+    rows = db.execute(
+        select(Student, StudyProgram.name, User.email)
+        .join(User, User.user_id == Student.user_id)
+        .outerjoin(StudyProgram, StudyProgram.study_program_id == Student.study_program_id)
+        .where(User.is_active.is_(True))
+        .order_by(Student.last_name, Student.first_name, Student.student_id)
+    )
+    return [
+        {"student_id": student.student_id, "name": f"{student.first_name} {student.last_name}",
+         "email": email, "matriculation_number": student.matriculation_number,
+         "photo_path": student.photo_path, "study_program_name": program}
+        for student, program, email in rows
+    ]
+
+
+@router.get("/students/{student_id}/history")
+def student_history(student_id: int, db: Session = Depends(get_db),
+                    _=Depends(allow_roles("manager", "laboratory_technician"))):
+    student = db.get(Student, student_id)
+    if not student:
+        raise HTTPException(404, "Student not found")
+
+    loans_query = with_record_names(Loan).where(Loan.student_id == student_id)
+    fines_query = with_record_names(Fine).where(
+        Fine.loan_id.in_(select(Loan.loan_id).where(Loan.student_id == student_id))
+    )
+    program = db.get(StudyProgram, student.study_program_id) if student.study_program_id else None
+    return {
+        "student": {
+            "student_id": student.student_id,
+            "name": f"{student.first_name} {student.last_name}",
+            "matriculation_number": student.matriculation_number,
+            "study_program_name": program.name if program else None,
+        },
+        "reservations": named_records(
+            db, with_record_names(Reservation).where(Reservation.student_id == student_id)
+            .order_by(Reservation.reservation_id.desc())
+        ),
+        "loans": named_records(db, loans_query.order_by(Loan.loan_id.desc())),
+        "fines": named_records(db, fines_query.order_by(Fine.fine_id.desc())),
+    }
+
+
+@router.post("/auth/change-password")
+def change_password(data: PasswordChange, db: Session = Depends(get_db),
+                    user: User = Depends(password_user)):
+    if not verify_password(data.old_password, user.password_hash):
+        raise HTTPException(400, "Current password is incorrect")
+    user.password_hash = hash_password(data.new_password)
+    user.must_change_password = False
+    db.commit()
+    return {"message": "Password changed"}
+
+
+@router.get("/setup/status")
+def setup_status(db: Session = Depends(get_db)):
+    """Expose only whether the initial manager account has been created."""
+    return {"manager_exists": db.scalar(select(Manager.manager_id).limit(1)) is not None}
+
+
+@router.post("/setup/manager")
+def setup_manager(data: UserCreate, setup_secret: str | None = Header(default=None, alias="X-Setup-Secret"),
+                  db: Session = Depends(get_db)):
+    """Create the first manager using the one-time setup secret."""
+    if db.scalar(select(Manager)):
+        raise HTTPException(409, "A manager already exists. Sign in and create additional managers through POST /users.")
+    expected_secret = os.getenv("MANAGER_SETUP_SECRET")
+    if not expected_secret:
+        raise HTTPException(503, "Initial setup is not configured. Set MANAGER_SETUP_SECRET on the backend.")
+    if not setup_secret or not secrets.compare_digest(setup_secret, expected_secret):
+        raise HTTPException(403, "A valid setup secret is required.")
+    if data.role != "manager":
+        raise HTTPException(400, "This endpoint only creates manager accounts")
+    if not data.employee_or_matriculation_number:
+        raise HTTPException(400, "Manager requires an employee number")
+    if db.scalar(select(User).where(User.email == data.email)):
+        raise HTTPException(409, "Email already exists")
+    user = User(email=data.email, password_hash=hash_password(data.password), role="manager")
+    db.add(user)
+    db.flush()
+    db.add(Manager(user_id=user.user_id,
+                   employee_number=data.employee_or_matriculation_number,
+                   first_name=data.first_name, last_name=data.last_name))
+    log(db, user, "bootstrap", "user", user.user_id, {
+        "account_name": f"{data.first_name} {data.last_name}",
+        "email": user.email,
+        "role": user.role,
+    })
+    db.commit()
+    return {"user_id": user.user_id, "email": user.email, "role": user.role}
+
+
+# Manager-only account and reference-data management
+@router.post("/profile/photo")
+def upload_profile_photo(photo: UploadFile = File(...), db: Session = Depends(get_db),
+                         user: User = Depends(password_user)):
+    tables = {"student": Student, "laboratory_technician": LaboratoryTechnician,
+              "maintenance_technician": MaintenanceTechnician, "manager": Manager}
+    table = tables.get(user.role)
+    profile = db.scalar(select(table).where(table.user_id == user.user_id)) if table else None
+    if not profile:
+        raise HTTPException(404, "User profile not found")
+    profile.photo_path = save_image(photo, PROFILE_UPLOAD_DIR)
+    db.commit()
+    return {"photo_path": profile.photo_path}
+
+
+@router.post("/users")
+def create_user(data: UserCreate, db: Session = Depends(get_db),
+                actor: User = Depends(allow_roles("manager"))):
+    if db.scalar(select(User).where(User.email == data.email)):
+        raise HTTPException(409, "Email already exists")
+    user = User(email=data.email, password_hash=hash_password(data.password),
+                role=data.role)
+    db.add(user)
+    db.flush()
+    if data.role == "student":
+        if not data.study_program_id or not data.employee_or_matriculation_number:
+            raise HTTPException(400, "Student requires study_program_id and matriculation number")
+        profile = Student(user_id=user.user_id, matriculation_number=data.employee_or_matriculation_number,
+                          first_name=data.first_name, last_name=data.last_name,
+                          study_program_id=data.study_program_id)
+    elif data.role == "laboratory_technician":
+        if not data.laboratory_id or not data.employee_or_matriculation_number:
+            raise HTTPException(400, "Laboratory technician requires laboratory_id and employee number")
+        profile = LaboratoryTechnician(user_id=user.user_id, employee_number=data.employee_or_matriculation_number,
+                                       first_name=data.first_name, last_name=data.last_name,
+                                       laboratory_id=data.laboratory_id)
+    elif data.role == "maintenance_technician":
+        if not data.laboratory_id or not data.employee_or_matriculation_number:
+            raise HTTPException(400, "Maintenance technician requires laboratory_id and employee number")
+        profile = MaintenanceTechnician(user_id=user.user_id, employee_number=data.employee_or_matriculation_number,
+                                        first_name=data.first_name, last_name=data.last_name,
+                                        laboratory_id=data.laboratory_id)
+    else:
+        if not data.employee_or_matriculation_number:
+            raise HTTPException(400, "Manager requires employee number")
+        profile = Manager(user_id=user.user_id, employee_number=data.employee_or_matriculation_number,
+                          first_name=data.first_name, last_name=data.last_name)
+    db.add(profile)
+    log(db, actor, "create", "user", user.user_id, {
+        "account_name": f"{data.first_name} {data.last_name}",
+        "email": user.email,
+        "role": user.role,
+    })
+    db.commit()
+    return {"user_id": user.user_id, "email": user.email, "role": user.role}
+
+
+def account_record(user, profile=None, db=None):
+    laboratory_id = getattr(profile, "laboratory_id", None)
+    study_program_id = getattr(profile, "study_program_id", None)
+    laboratory = db.get(Laboratory, laboratory_id) if db and laboratory_id else None
+    program = db.get(StudyProgram, study_program_id) if db and study_program_id else None
+    return {
+        "user_id": user.user_id, "email": user.email, "role": user.role,
+        "is_active": user.is_active, "must_change_password": user.must_change_password,
+        "last_login_at": user.last_login_at,
+        "first_name": profile.first_name if profile else None,
+        "last_name": profile.last_name if profile else None,
+        "laboratory_id": laboratory_id,
+        "laboratory_name": laboratory.name if laboratory else None,
+        "study_program_id": study_program_id,
+        "study_program_name": program.name if program else None,
+        "photo_path": profile.photo_path if profile else None,
+    }
+
+
+@router.get("/users")
+def list_users(db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
+    users = db.scalars(select(User)).all()
+    profiles = {
+        row.user_id: row for model in (Student, LaboratoryTechnician, MaintenanceTechnician, Manager)
+        for row in db.scalars(select(model))
+    }
+    return [account_record(user, profiles.get(user.user_id), db) for user in users]
+
+
+@router.get("/users/{user_id}")
+def get_user(user_id: int, db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    table = {"student": Student, "laboratory_technician": LaboratoryTechnician,
+             "maintenance_technician": MaintenanceTechnician, "manager": Manager}.get(user.role)
+    record = db.scalar(select(table).where(table.user_id == user_id)) if table else None
+    return account_record(user, record, db)
+
+
+@router.patch("/users/{user_id}")
+def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db),
+                actor: User = Depends(allow_roles("manager"))):
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    changes = {key: value for key, value in data.model_dump(exclude_unset=True).items() if value is not None}
+    if "email" in changes:
+        other = db.scalar(select(User).where(User.email == changes["email"], User.user_id != user_id))
+        if other:
+            raise HTTPException(409, "Email already exists")
+        user.email = changes["email"]
+    table = {"student": Student, "laboratory_technician": LaboratoryTechnician,
+             "maintenance_technician": MaintenanceTechnician, "manager": Manager}.get(user.role)
+    profile = db.scalar(select(table).where(table.user_id == user_id)) if table else None
+    if profile:
+        for field in ("first_name", "last_name"):
+            if field in changes:
+                setattr(profile, field, changes[field])
+        if user.role == "student" and "study_program_id" in changes:
+            profile.study_program_id = changes["study_program_id"]
+        if user.role in ("laboratory_technician", "maintenance_technician") and "laboratory_id" in changes:
+            profile.laboratory_id = changes["laboratory_id"]
+    log(db, actor, "update", "user", user_id, changes)
+    db.commit()
+    return {"message": "User updated"}
+
+
+@router.patch("/users/{user_id}/deactivate")
+def deactivate_user(user_id: int, db: Session = Depends(get_db),
+                    actor: User = Depends(allow_roles("manager"))):
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    if user.user_id == actor.user_id:
+        raise HTTPException(400, "You cannot deactivate your own account")
+    user.is_active = False
+    log(db, actor, "deactivate", "user", user_id)
+    db.commit()
+    return {"message": "User deactivated"}
+
+
+@router.post("/users/{user_id}/reset-password")
+def reset_password(user_id: int, db: Session = Depends(get_db),
+                   actor: User = Depends(allow_roles("manager"))):
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    temporary_password = secrets.token_urlsafe(12)
+    user.password_hash = hash_password(temporary_password)
+    user.must_change_password = True
+    log(db, actor, "reset_password", "user", user_id)
+    db.commit()
+    return {"temporary_password": temporary_password, "must_change_password": True}
+
+
+@router.post("/categories")
+def create_category(data: CategoryCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    item = EquipmentCategory(name=data.name)
+    db.add(item); db.flush(); log(db, actor, "create", "category", item.category_id); db.commit()
+    return item
+
+
+@router.patch("/categories/{category_id}")
+def update_category(category_id: int, data: CategoryCreate, db: Session = Depends(get_db),
+                    actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentCategory, category_id)
+    if not item: raise HTTPException(404, "Category not found")
+    item.name = data.name
+    log(db, actor, "update", "category", category_id); db.commit()
+    return item
+
+
+@router.get("/categories")
+def categories(db: Session = Depends(get_db), _=Depends(current_user)):
+    return db.scalars(select(EquipmentCategory)).all()
+
+
+@router.get("/categories/{category_id}")
+def get_category(category_id: int, db: Session = Depends(get_db), _=Depends(current_user)):
+    item = db.get(EquipmentCategory, category_id)
+    if not item:
+        raise HTTPException(404, "Category not found")
+    return item
+
+
+@router.post("/laboratories")
+def create_laboratory(data: LaboratoryCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    item = Laboratory(**data.model_dump()); db.add(item); db.flush()
+    log(db, actor, "create", "laboratory", item.laboratory_id); db.commit(); return item
+
+
+@router.patch("/laboratories/{laboratory_id}")
+def update_laboratory(laboratory_id: int, data: LaboratoryCreate, db: Session = Depends(get_db),
+                      actor: User = Depends(allow_roles("manager"))):
+    item = db.get(Laboratory, laboratory_id)
+    if not item: raise HTTPException(404, "Laboratory not found")
+    item.name = data.name; item.location = data.location
+    log(db, actor, "update", "laboratory", laboratory_id); db.commit()
+    return item
+
+
+@router.get("/laboratories")
+def laboratories(db: Session = Depends(get_db), _=Depends(current_user)):
+    return db.scalars(select(Laboratory)).all()
+
+
+@router.get("/laboratories/{laboratory_id}")
+def get_laboratory(laboratory_id: int, db: Session = Depends(get_db), _=Depends(current_user)):
+    item = db.get(Laboratory, laboratory_id)
+    if not item:
+        raise HTTPException(404, "Laboratory not found")
+    return item
+
+
+@router.post("/study-programs")
+def create_study_program(data: StudyProgramCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    item = StudyProgram(**data.model_dump()); db.add(item); db.flush()
+    log(db, actor, "create", "study_program", item.study_program_id); db.commit(); return item
+
+
+@router.patch("/study-programs/{program_id}")
+def update_study_program(program_id: int, data: StudyProgramCreate, db: Session = Depends(get_db),
+                         actor: User = Depends(allow_roles("manager"))):
+    item = db.get(StudyProgram, program_id)
+    if not item: raise HTTPException(404, "Study program not found")
+    item.name = data.name; item.degree_level = data.degree_level
+    log(db, actor, "update", "study_program", program_id); db.commit()
+    return item
+
+
+@router.get("/study-programs")
+def study_programs(db: Session = Depends(get_db), _=Depends(current_user)):
+    return db.scalars(select(StudyProgram)).all()
+
+
+@router.get("/study-programs/{program_id}")
+def get_study_program(program_id: int, db: Session = Depends(get_db), _=Depends(current_user)):
+    item = db.get(StudyProgram, program_id)
+    if not item:
+        raise HTTPException(404, "Study program not found")
+    return item
+
+
+@router.post("/equipment-types")
+def create_equipment_type(data: EquipmentTypeCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    item = EquipmentType(**data.model_dump()); db.add(item); db.flush()
+    log(db, actor, "create", "equipment_type", item.type_id); db.commit(); return item
+
+
+@router.patch("/equipment-types/{type_id}")
+def update_equipment_type(type_id: int, data: EquipmentTypeCreate, db: Session = Depends(get_db),
+                          actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentType, type_id)
+    if not item: raise HTTPException(404, "Equipment type not found")
+    for key, value in data.model_dump().items():
+        setattr(item, key, value)
+    log(db, actor, "update", "equipment_type", type_id); db.commit()
+    return item
+
+
+@router.patch("/equipment-types/{type_id}/deactivate")
+def deactivate_equipment_type(type_id: int, db: Session = Depends(get_db),
+                              actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentType, type_id)
+    if not item: raise HTTPException(404, "Equipment type not found")
+    item.is_active = False
+    log(db, actor, "deactivate", "equipment_type", type_id); db.commit()
+    return {"message": "Equipment type deactivated"}
+
+
+@router.get("/equipment-types")
+def equipment_types(q: str | None = None, category_id: int | None = None,
+                    include_inactive: bool = False, db: Session = Depends(get_db),
+                    actor: User = Depends(current_user)):
+    query = equipment_type_query()
+    if not include_inactive or actor.role != "manager":
+        query = query.where(EquipmentType.is_active.is_(True))
+    if q and q.strip():
+        term = f"%{q.strip()}%"
+        query = query.where(or_(EquipmentType.name.ilike(term), EquipmentType.manufacturer.ilike(term),
+                                EquipmentType.model_number.ilike(term), EquipmentType.description.ilike(term)))
+    if category_id is not None: query = query.where(EquipmentType.category_id == category_id)
+    return named_records(db, query.order_by(EquipmentType.name))
+
+
+@router.get("/equipment-types/{type_id}")
+def get_equipment_type(type_id: int, db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    item = db.get(EquipmentType, type_id)
+    if not item or (not item.is_active and actor.role != "manager"):
+        raise HTTPException(404, "Equipment type not found")
+    return named_detail(db, equipment_type_query().where(EquipmentType.type_id == type_id))
+
+
+@router.post("/equipment-types/{type_id}/image")
+def upload_equipment_image(type_id: int, photo: UploadFile = File(...), db: Session = Depends(get_db),
+                           actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentType, type_id)
+    if not item: raise HTTPException(404, "Equipment type not found")
+    item.image_path = save_image(photo, EQUIPMENT_UPLOAD_DIR)
+    log(db, actor, "upload_image", "equipment_type", type_id)
+    db.commit()
+    return {"image_path": item.image_path}
+
+
+@router.post("/equipment-units")
+def create_equipment_unit(data: EquipmentUnitCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    item = EquipmentUnit(**data.model_dump()); db.add(item); db.flush()
+    log(db, actor, "create", "equipment_unit", item.unit_id); db.commit(); return item
+
+
+@router.get("/equipment-units")
+def equipment_units(q: str | None = None, category_id: int | None = None,
+                    laboratory_id: int | None = None, status: str | None = None,
+                    db: Session = Depends(get_db), _=Depends(current_user)):
+    expire_reservations(db)
+    query = with_record_names(EquipmentUnit)
+    if q and q.strip():
+        term = f"%{q.strip()}%"
+        query = query.where(or_(EquipmentType.name.ilike(term), EquipmentType.manufacturer.ilike(term),
+                                EquipmentType.model_number.ilike(term), EquipmentType.description.ilike(term),
+                                EquipmentCategory.name.ilike(term), Laboratory.name.ilike(term),
+                                EquipmentUnit.storage_location.ilike(term)))
+    if category_id is not None: query = query.where(EquipmentType.category_id == category_id)
+    if laboratory_id is not None: query = query.where(EquipmentUnit.laboratory_id == laboratory_id)
+    if status: query = query.where(EquipmentUnit.status == status)
+    return named_records(db, query.where(EquipmentUnit.deleted_at.is_(None)).order_by(EquipmentUnit.unit_id))
+
+
+qr_staff = allow_roles("manager", "laboratory_technician", "maintenance_technician")
+
+
+class QRLabelRequest(BaseModel):
+    frontend_url: HttpUrl
+
+
+@router.post("/equipment-units/{unit_id}/qr-label")
+def equipment_qr_label(
+    unit_id: int, data: QRLabelRequest, db: Session = Depends(get_db),
+    actor: User = Depends(qr_staff),
+):
+    if not db.get(EquipmentUnit, unit_id):
+        raise HTTPException(404, "Equipment unit not found")
+    created = db.execute(
+        insert(EquipmentQRLabel).values(unit_id=unit_id, label_id=str(uuid4()))
+        .on_conflict_do_nothing(index_elements=["unit_id"])
+        .returning(EquipmentQRLabel.label_id)
+    ).scalar_one_or_none()
+    label_id = created or db.get(EquipmentQRLabel, unit_id).label_id
+    if created:
+        log(db, actor, "create_qr_label", "equipment_unit", unit_id)
+    db.commit()
+
+    base = urlsplit(str(data.frontend_url))
+    scan_url = urlunsplit((base.scheme, base.netloc, base.path, urlencode({"qr": label_id}), ""))
+    image = qrcode.make(scan_url, image_factory=SvgPathFillImage)
+    svg = BytesIO()
+    image.save(svg)
+    return {"label_id": label_id, "svg": b64encode(svg.getvalue()).decode("ascii")}
+
+
+@router.get("/equipment/qr/{label_id}")
+def resolve_equipment_qr(
+    label_id: UUID, include_details: bool = False,
+    db: Session = Depends(get_db), _=Depends(current_user),
+):
+    expire_reservations(db)
+    match = db.execute(
+        select(EquipmentUnit, EquipmentType.is_active)
+        .join(EquipmentQRLabel, EquipmentQRLabel.unit_id == EquipmentUnit.unit_id)
+        .join(EquipmentType, EquipmentType.type_id == EquipmentUnit.type_id)
+        .where(EquipmentQRLabel.label_id == str(label_id))
+    ).one_or_none()
+    if match is None:
+        raise HTTPException(404, "Equipment label not found")
+
+    unit, type_is_active = match
+    status = "retired" if unit.deleted_at else unit.status
+    result = {
+        "unit_id": unit.unit_id,
+        "status": status,
+        "can_request": status == "available" and type_is_active,
+    }
+    if include_details:
+        record = named_detail(db, with_record_names(EquipmentUnit).where(EquipmentUnit.unit_id == unit.unit_id))
+        result["unit"] = {**record, "status": status}
+    return result
+
+
+@router.get("/equipment-units/{unit_id}")
+def get_equipment_unit(unit_id: int, db: Session = Depends(get_db), _=Depends(current_user)):
+    expire_reservations(db)
+    item = db.get(EquipmentUnit, unit_id)
+    if not item or item.deleted_at:
+        raise HTTPException(404, "Equipment unit not found")
+    return named_detail(db, with_record_names(EquipmentUnit).where(EquipmentUnit.unit_id == unit_id))
+
+
+@router.patch("/equipment-units/{unit_id}")
+def update_equipment_unit(unit_id: int, data: EquipmentUnitUpdate, db: Session = Depends(get_db),
+                          actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentUnit, unit_id)
+    if not item or item.deleted_at: raise HTTPException(404, "Equipment unit not found")
+    for key, value in data.model_dump(exclude_unset=True).items():
+        if value is not None or key == "storage_location":
+            setattr(item, key, value)
+    log(db, actor, "update", "equipment_unit", unit_id); db.commit()
+    return item
+
+
+@router.patch("/equipment-units/{unit_id}/retire")
+def retire_unit(unit_id: int, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    expire_reservations(db)
+    lock_inventory(db)
+    unit = db.get(EquipmentUnit, unit_id)
+    if not unit or unit.deleted_at:
+        raise HTTPException(404, "Equipment unit not found")
+    if unit.status == "reserved" or active_loan(db, unit_id) or open_repair(db, unit_id):
+        raise HTTPException(409, "Resolve the booking, loan or repair before retiring this unit")
+    unit.deleted_at = datetime.now(timezone.utc); unit.status = "out_of_service"
+    log(db, actor, "retire", "equipment_unit", unit_id); db.commit()
+    return {"message": "Equipment unit retired"}
+
+
+# Reservations: students request; technicians decide.
+@router.post("/reservations")
+def create_reservation(data: ReservationCreate, db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    expire_reservations(db)
+    lock_inventory(db)
+    pickup_date = data.pickup_date
+    planned_return_at = data.planned_return_at
+
+    if pickup_date < campus_today():
+        raise HTTPException(400, "Pickup date cannot be in the past")
+    if planned_return_at <= pickup_date:
+        raise HTTPException(400, "Return date must be after the pickup date")
+    if planned_return_at > pickup_date + timedelta(days=15):
+        raise HTTPException(400, "The maximum loan period is 15 days")
+    unit = db.get(EquipmentUnit, data.unit_id)
+    if not unit or unit.deleted_at or unit.status != "available":
+        raise HTTPException(409, "Equipment is not available")
+    equipment_type = db.get(EquipmentType, unit.type_id)
+    if not equipment_type or not equipment_type.is_active:
+        raise HTTPException(409, "This equipment type is inactive")
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        if not profile: raise HTTPException(400, "Student profile is missing")
+        student_id = profile.student_id
+    elif actor.role in ("manager", "laboratory_technician"):
+        if not data.student_id: raise HTTPException(400, "student_id is required")
+        student_id = data.student_id
+    else:
+        raise HTTPException(403, "You cannot create reservations")
+    student = db.get(Student, student_id)
+    if not student or not db.get(User, student.user_id).is_active:
+        raise HTTPException(404, "Active student not found")
+    duplicate = db.scalar(select(Reservation.reservation_id).where(
+        Reservation.unit_id == data.unit_id, Reservation.student_id == student_id,
+        Reservation.status.in_(("pending", "approved")),
+    ).limit(1))
+    if duplicate is not None:
+        raise HTTPException(409, "You already have an open request for this equipment")
+    item = Reservation(unit_id=data.unit_id, student_id=student_id, created_by_user_id=actor.user_id,
+                       pickup_date=pickup_date, planned_return_at=planned_return_at, status="pending")
+    db.add(item)
+    db.flush()
+    record = named_detail(db, with_record_names(Reservation).where(Reservation.reservation_id == item.reservation_id))
+    log(db, actor, "request", "reservation", item.reservation_id, {"equipment": record["equipment_name"]})
+    db.commit()
+    return record
+
+
+@router.get("/reservations")
+def list_reservations(db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    expire_reservations(db)
+    query = with_record_names(Reservation)
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        query = query.where(Reservation.student_id == (profile.student_id if profile else -1))
+    elif actor.role not in ("manager", "laboratory_technician"):
+        raise HTTPException(403, "You cannot view reservations")
+    return named_records(db, query.order_by(Reservation.reservation_id.desc()))
+
+
+@router.get("/reservations/{reservation_id}")
+def get_reservation(reservation_id: int, db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    expire_reservations(db)
+    item = db.get(Reservation, reservation_id)
+    if not item:
+        raise HTTPException(404, "Reservation not found")
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        if not profile or item.student_id != profile.student_id:
+            raise HTTPException(404, "Reservation not found")
+    elif actor.role not in ("manager", "laboratory_technician"):
+        raise HTTPException(403, "You cannot view reservations")
+    return named_detail(db, with_record_names(Reservation).where(Reservation.reservation_id == reservation_id))
+
+
+@router.patch("/reservations/{reservation_id}/decision")
+def decide_reservation(reservation_id: int, decision: str, db: Session = Depends(get_db),
+                       actor: User = Depends(allow_roles("laboratory_technician"))):
+    expire_reservations(db)
+    lock_inventory(db)
+    item = db.get(Reservation, reservation_id)
+    if not item or item.status != "pending": raise HTTPException(404, "Pending reservation not found")
+    unit = db.get(EquipmentUnit, item.unit_id)
+    if decision not in ("approved", "rejected"): raise HTTPException(400, "Decision must be approved or rejected")
+    if decision == "approved":
+        equipment_type = db.get(EquipmentType, unit.type_id) if unit else None
+        if not unit or unit.deleted_at or unit.status != "available" or not equipment_type or not equipment_type.is_active:
+            raise HTTPException(409, "Equipment is no longer available")
+        unit.status = "reserved"
+    item.status = decision
+    item.decided_by_user_id = actor.user_id
+    item.decided_at = datetime.now(timezone.utc)
+    log(db, actor, decision, "reservation", reservation_id); db.commit()
+    return item
+
+
+@router.delete("/reservations/{reservation_id}")
+def cancel_reservation(reservation_id: int, db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    expire_reservations(db)
+    lock_inventory(db)
+    item = db.get(Reservation, reservation_id)
+    if not item: raise HTTPException(404, "Reservation not found")
+    profile = student_profile(db, actor.user_id)
+    if actor.role == "student" and (not profile or item.student_id != profile.student_id):
+        raise HTTPException(403, "You can only cancel your own reservation")
+    if actor.role not in ("student", "manager", "laboratory_technician"):
+        raise HTTPException(403, "You cannot cancel reservations")
+    if actor.role == "student" and item.status != "pending":
+        raise HTTPException(400, "Students can only cancel pending requests")
+    if item.status not in ("pending", "approved"): raise HTTPException(400, "Reservation cannot be cancelled")
+    if item.status == "approved":
+        release_unit(db, item.unit_id)
+    item.status = "cancelled"; item.cancelled_at = datetime.now(timezone.utc)
+    log(db, actor, "cancel", "reservation", reservation_id); db.commit()
+    return {"message": "Reservation cancelled"}
+
+
+# Loans, returns and manual fines.
+@router.post("/loans/issue/{reservation_id}")
+def issue_loan(reservation_id: int, db: Session = Depends(get_db),
+               actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    expire_reservations(db)
+    lock_inventory(db)
+    reservation = db.get(Reservation, reservation_id)
+    if not reservation or reservation.status != "approved": raise HTTPException(400, "Reservation is not approved")
+    if campus_today() != reservation.pickup_date:
+        raise HTTPException(400, "Equipment can only be picked up on the reserved pickup date")
+    unit = db.get(EquipmentUnit, reservation.unit_id)
+    if not unit or unit.deleted_at or unit.status != "reserved":
+        raise HTTPException(409, "Equipment is not reserved for this request")
+    loan = Loan(unit_id=unit.unit_id, student_id=reservation.student_id, reservation_id=reservation.reservation_id,
+                issued_by_user_id=actor.user_id, due_at=reservation.planned_return_at)
+    db.add(loan); reservation.status = "fulfilled"; unit.status = "on_loan"
+    db.flush()
+    log(db, actor, "issue", "loan", loan.loan_id, loan_audit_details(db, loan))
+    db.commit()
+    return loan
+
+
+@router.get("/loans")
+def list_loans(unit_id: int | None = None, active_only: bool = False,
+               db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    query = with_record_names(Loan)
+    if unit_id is not None:
+        query = query.where(Loan.unit_id == unit_id)
+    if active_only:
+        query = query.where(Loan.returned_at.is_(None))
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        query = query.where(Loan.student_id == (profile.student_id if profile else -1))
+    elif actor.role not in ("manager", "laboratory_technician"):
+        raise HTTPException(403, "You cannot view loans")
+    return named_records(db, query.order_by(Loan.loan_id.desc()))
+
+
+@router.get("/loans/{loan_id}")
+def get_loan(loan_id: int, db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    item = db.get(Loan, loan_id)
+    if not item:
+        raise HTTPException(404, "Loan not found")
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        if not profile or item.student_id != profile.student_id:
+            raise HTTPException(404, "Loan not found")
+    elif actor.role not in ("manager", "laboratory_technician"):
+        raise HTTPException(403, "You cannot view loans")
+    return named_detail(db, with_record_names(Loan).where(Loan.loan_id == loan_id))
+
+
+@router.post("/loans/{loan_id}/return")
+def return_loan(loan_id: int, data: ReturnInput, db: Session = Depends(get_db),
+                actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    lock_inventory(db)
+    loan = db.get(Loan, loan_id)
+    if not loan or loan.returned_at: raise HTTPException(404, "Open loan not found")
+    loan.returned_at = datetime.now(timezone.utc); loan.received_by_user_id = actor.user_id
+    loan.return_condition = data.return_condition; loan.notes = data.notes
+    unit = db.get(EquipmentUnit, loan.unit_id)
+    existing_ticket = open_repair(db, unit.unit_id)
+    if data.return_condition == "damaged":
+        unit.status = "in_repair"; unit.condition = "worn"
+        if not existing_ticket:
+            ticket = RepairTicket(unit_id=unit.unit_id, loan_id=loan.loan_id,
+                                  damage_description=data.notes or "Damage reported during return",
+                                  reported_by_user_id=actor.user_id)
+            db.add(ticket)
+    elif existing_ticket:
+        # A student may already have reported damage before returning the item.
+        unit.status = "in_repair"
+    else:
+        unit.status = "out_of_service" if unit.deleted_at else "available"
+    log(db, actor, "return", "loan", loan_id, {
+        **loan_audit_details(db, loan),
+        "returned_at": loan.returned_at.isoformat(),
+        "return_condition": loan.return_condition,
+    })
+    db.commit()
+    return {"message": "Return recorded", "equipment_status": unit.status}
+
+
+@router.post("/fines")
+def create_fine(data: FineCreate, db: Session = Depends(get_db),
+                actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    if not db.get(Loan, data.loan_id): raise HTTPException(404, "Loan not found")
+    item = Fine(**data.model_dump()); db.add(item); db.flush()
+    log(db, actor, "create", "fine", item.fine_id); db.commit(); return item
+
+
+@router.get("/fines")
+def list_fines(db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    query = with_record_names(Fine)
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        loans = select(Loan.loan_id).where(Loan.student_id == (profile.student_id if profile else -1))
+        query = query.where(Fine.loan_id.in_(loans))
+    elif actor.role not in ("manager", "laboratory_technician"):
+        raise HTTPException(403, "You cannot view fines")
+    return named_records(db, query.order_by(Fine.fine_id.desc()))
+
+
+@router.get("/fines/{fine_id}")
+def get_fine(fine_id: int, db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    item = db.get(Fine, fine_id)
+    if not item:
+        raise HTTPException(404, "Fine not found")
+    if actor.role == "student":
+        profile = student_profile(db, actor.user_id)
+        loan = db.get(Loan, item.loan_id)
+        if not profile or not loan or loan.student_id != profile.student_id:
+            raise HTTPException(404, "Fine not found")
+    elif actor.role not in ("manager", "laboratory_technician"):
+        raise HTTPException(403, "You cannot view fines")
+    return named_detail(db, with_record_names(Fine).where(Fine.fine_id == fine_id))
+
+
+@router.patch("/fines/{fine_id}/paid")
+def pay_fine(fine_id: int, db: Session = Depends(get_db),
+             actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    lock_inventory(db)
+    item = db.get(Fine, fine_id)
+    if not item: raise HTTPException(404, "Fine not found")
+    if item.paid_at or item.waived_at:
+        raise HTTPException(409, "This fine has already been resolved")
+    item.paid_at = datetime.now(timezone.utc)
+    log(db, actor, "mark_paid", "fine", fine_id); db.commit(); return item
+
+
+@router.patch("/fines/{fine_id}/waive")
+def waive_fine(fine_id: int, reason: str, db: Session = Depends(get_db),
+               actor: User = Depends(allow_roles("manager"))):
+    lock_inventory(db)
+    item = db.get(Fine, fine_id)
+    if not item: raise HTTPException(404, "Fine not found")
+    if item.paid_at or item.waived_at:
+        raise HTTPException(409, "This fine has already been resolved")
+    if not reason.strip():
+        raise HTTPException(400, "Enter a reason for waiving this fine")
+    item.waived_at = datetime.now(timezone.utc); item.waived_by_user_id = actor.user_id; item.reason = reason
+    log(db, actor, "waive", "fine", fine_id); db.commit(); return item
+
+
+# Repairs and restocking.
+@router.post("/loans/{loan_id}/damage")
+def student_report_damage(loan_id: int, data: DamageReportInput, db: Session = Depends(get_db),
+                          actor: User = Depends(allow_roles("student"))):
+    lock_inventory(db)
+    profile = student_profile(db, actor.user_id)
+    loan = db.get(Loan, loan_id)
+    if not profile or not loan or loan.student_id != profile.student_id:
+        raise HTTPException(404, "Active loan not found")
+    if loan.returned_at:
+        raise HTTPException(400, "You can only report damage for equipment you currently have on loan")
+    unit = db.get(EquipmentUnit, loan.unit_id)
+    if not unit or unit.deleted_at:
+        raise HTTPException(400, "This equipment is unavailable")
+    if open_repair(db, unit.unit_id):
+        raise HTTPException(409, "A repair has already been reported for this equipment")
+    item = RepairTicket(unit_id=unit.unit_id, loan_id=loan.loan_id,
+                        damage_description=data.damage_description, reported_by_user_id=actor.user_id)
+    unit.condition = "worn"
+    db.add(item); db.flush(); log(db, actor, "report_damage", "repair_ticket", item.repair_ticket_id)
+    db.commit(); return item
+
+
+@router.post("/repair-tickets")
+def report_damage(data: RepairCreate, db: Session = Depends(get_db),
+                  actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    expire_reservations(db)
+    lock_inventory(db)
+    unit = db.get(EquipmentUnit, data.unit_id)
+    if not unit or unit.deleted_at:
+        raise HTTPException(404, "Equipment not found")
+    if unit.status == "reserved":
+        raise HTTPException(409, "Cancel the approved reservation before reporting damage")
+    if open_repair(db, unit.unit_id):
+        raise HTTPException(409, "A repair has already been reported for this equipment")
+    loan = active_loan(db, unit.unit_id)
+    if data.loan_id is not None:
+        linked_loan = db.get(Loan, data.loan_id)
+        if not linked_loan or linked_loan.unit_id != unit.unit_id or (loan and loan.loan_id != data.loan_id):
+            raise HTTPException(400, "Choose a loan for this equipment")
+    if not loan:
+        unit.status = "in_repair"
+    item = RepairTicket(unit_id=unit.unit_id, loan_id=loan.loan_id if loan else data.loan_id,
+                        damage_description=data.damage_description, reported_by_user_id=actor.user_id)
+    db.add(item); db.flush(); log(db, actor, "report_damage", "repair_ticket", item.repair_ticket_id)
+    db.commit(); return item
+
+
+@router.get("/repair-tickets")
+def list_repairs(db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    if actor.role not in ("manager", "laboratory_technician", "maintenance_technician"):
+        raise HTTPException(403, "You cannot view repair tickets")
+    return named_records(db, with_record_names(RepairTicket).order_by(RepairTicket.repair_ticket_id.desc()))
+
+
+@router.get("/repair-tickets/{ticket_id}")
+def get_repair_ticket(ticket_id: int, db: Session = Depends(get_db), actor: User = Depends(current_user)):
+    if actor.role not in ("manager", "laboratory_technician", "maintenance_technician"):
+        raise HTTPException(403, "You cannot view repair tickets")
+    item = db.get(RepairTicket, ticket_id)
+    if not item:
+        raise HTTPException(404, "Repair ticket not found")
+    return named_detail(db, with_record_names(RepairTicket).where(RepairTicket.repair_ticket_id == ticket_id))
+
+
+@router.patch("/repair-tickets/{ticket_id}/repaired")
+def mark_repaired(ticket_id: int, db: Session = Depends(get_db),
+                  actor: User = Depends(allow_roles("maintenance_technician"))):
+    lock_inventory(db)
+    item = db.get(RepairTicket, ticket_id)
+    if not item or item.status != "pending": raise HTTPException(404, "Pending repair not found")
+    if active_loan(db, item.unit_id):
+        raise HTTPException(409, "Return the equipment before completing the repair")
+    item.status = "repaired"; item.repaired_by_user_id = actor.user_id; item.repaired_at = datetime.now(timezone.utc)
+    log(db, actor, "mark_repaired", "repair_ticket", ticket_id); db.commit(); return item
+
+
+@router.patch("/repair-tickets/{ticket_id}/approve")
+def approve_repair(ticket_id: int, db: Session = Depends(get_db),
+                   actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    lock_inventory(db)
+    item = db.get(RepairTicket, ticket_id)
+    if not item or item.status != "repaired": raise HTTPException(400, "Repair has not been marked repaired")
+    if active_loan(db, item.unit_id):
+        raise HTTPException(409, "Return the equipment before approving the repair")
+    item.status = "approved"; item.repair_approved_by_user_id = actor.user_id
+    item.repair_approved_at = datetime.now(timezone.utc); item.resolved_at = datetime.now(timezone.utc)
+    reopen_unit_after_repair(db, item.unit_id)
+    log(db, actor, "approve_repair", "repair_ticket", ticket_id); db.commit(); return item
+
+
+@router.patch("/repair-tickets/{ticket_id}/propose-unrepairable")
+def propose_unrepairable(ticket_id: int, db: Session = Depends(get_db),
+                         actor: User = Depends(allow_roles("maintenance_technician"))):
+    lock_inventory(db)
+    item = db.get(RepairTicket, ticket_id)
+    if not item or item.status not in ("pending", "repaired"): raise HTTPException(400, "Ticket cannot be changed")
+    item.status = "unrepairable_proposed"; item.unrepairable_proposed_by_user_id = actor.user_id
+    item.unrepairable_proposed_at = datetime.now(timezone.utc)
+    log(db, actor, "propose_unrepairable", "repair_ticket", ticket_id); db.commit(); return item
+
+
+@router.patch("/repair-tickets/{ticket_id}/confirm-unrepairable")
+def confirm_unrepairable(ticket_id: int, db: Session = Depends(get_db),
+                         actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    lock_inventory(db)
+    item = db.get(RepairTicket, ticket_id)
+    if not item or item.status != "unrepairable_proposed": raise HTTPException(400, "No unrepairable proposal exists")
+    if active_loan(db, item.unit_id):
+        raise HTTPException(409, "Return the equipment before retiring it")
+    item.status = "unrepairable"; item.unrepairable_confirmed_by_user_id = actor.user_id
+    item.unrepairable_confirmed_at = datetime.now(timezone.utc); item.resolved_at = datetime.now(timezone.utc)
+    unit = db.get(EquipmentUnit, item.unit_id); unit.status = "out_of_service"
+    unit.deleted_at = datetime.now(timezone.utc)
+    log(db, actor, "confirm_unrepairable", "repair_ticket", ticket_id); db.commit(); return item
+
+
+@router.post("/restock-requests")
+def request_restock(data: RestockCreate, db: Session = Depends(get_db),
+                    actor: User = Depends(allow_roles("laboratory_technician"))):
+    equipment = db.get(EquipmentType, data.type_id)
+    if not equipment or not equipment.is_active:
+        raise HTTPException(404, "Active equipment type not found")
+    item = RestockRequest(**data.model_dump(), requested_by_user_id=actor.user_id)
+    db.add(item)
+    db.flush()
+    log(db, actor, "create", "restock_request", item.restock_request_id, {
+        "equipment": equipment.name,
+        "equipment_type_id": item.type_id,
+        "requested_quantity": item.requested_quantity,
+        "status": item.status,
+    })
+    db.commit(); db.refresh(item); return item
+
+
+@router.get("/restock-requests")
+def list_restock(db: Session = Depends(get_db),
+                 actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+    return named_records(db, with_record_names(RestockRequest).order_by(RestockRequest.restock_request_id.desc()))
+
+
+@router.get("/restock-requests/{request_id}")
+def get_restock_request(request_id: int, db: Session = Depends(get_db),
+                        _=Depends(allow_roles("manager", "laboratory_technician"))):
+    item = db.get(RestockRequest, request_id)
+    if not item:
+        raise HTTPException(404, "Restock request not found")
+    return named_detail(db, with_record_names(RestockRequest).where(RestockRequest.restock_request_id == request_id))
+
+
+@router.patch("/restock-requests/{request_id}/decision")
+def decide_restock(request_id: int, decision: str, db: Session = Depends(get_db),
+                   actor: User = Depends(allow_roles("manager"))):
+    lock_inventory(db)
+    item = db.get(RestockRequest, request_id)
+    if not item or item.status != "proposed": raise HTTPException(404, "Proposed request not found")
+    if decision not in ("approved", "rejected"): raise HTTPException(400, "Decision must be approved or rejected")
+    item.status = decision; item.decided_by_user_id = actor.user_id; item.decided_at = datetime.now(timezone.utc)
+    log(db, actor, decision, "restock_request", request_id); db.commit(); return item
+
+
+@router.patch("/restock-requests/{request_id}/fulfill")
+def fulfill_restock(request_id: int, db: Session = Depends(get_db),
+                    actor: User = Depends(allow_roles("manager"))):
+    """Receive approved stock and create its physical unit records in one transaction."""
+    lock_inventory(db)
+    item = db.get(RestockRequest, request_id)
+    if not item or item.status != "approved":
+        raise HTTPException(400, "Only approved restock requests can be fulfilled")
+
+    requester = db.scalar(
+        select(LaboratoryTechnician).where(
+            LaboratoryTechnician.user_id == item.requested_by_user_id
+        )
+    )
+    if not requester:
+        raise HTTPException(409, "The requesting technician has no assigned laboratory")
+
+    units = [
+        EquipmentUnit(
+            type_id=item.type_id,
+            laboratory_id=requester.laboratory_id,
+            status="available",
+            condition="good",
+        )
+        for _ in range(item.requested_quantity)
+    ]
+    db.add_all(units)
+    item.status = "fulfilled"
+    db.flush()
+    log(db, actor, "fulfill", "restock_request", request_id, {
+        "type_id": item.type_id,
+        "quantity_added": item.requested_quantity,
+        "laboratory_id": requester.laboratory_id,
+        "unit_ids": [unit.unit_id for unit in units],
+    })
+    db.commit()
+    return {
+        "message": f"{len(units)} equipment units added to inventory",
+        "restock_request_id": request_id,
+        "status": item.status,
+        "quantity_added": len(units),
+        "laboratory_id": requester.laboratory_id,
+    }
+
+
+@router.get("/audit-logs")
+def audit_logs(db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
+    entries = db.execute(
+        select(AuditLog, User.email)
+        .outerjoin(User, User.user_id == AuditLog.actor_user_id)
+        .order_by(AuditLog.audit_log_id.desc())
+    ).all()
+    result = []
+    for entry, actor_email in entries:
+        details = dict(entry.details or {})
+        if entry.entity == "loan" and not details and entry.entity_id.isdecimal():
+            loan = db.get(Loan, int(entry.entity_id))
+            if loan:
+                details = loan_audit_details(db, loan)
+                if entry.action == "return" and loan.returned_at:
+                    details.update(
+                        returned_at=loan.returned_at.isoformat(),
+                        return_condition=loan.return_condition,
+                    )
+        result.append({
+            "audit_log_id": entry.audit_log_id,
+            "actor_user_id": entry.actor_user_id,
+            "actor_email": actor_email,
+            "action": entry.action,
+            "entity": entry.entity,
+            "entity_id": entry.entity_id,
+            "details": details,
+            "created_at": entry.created_at,
+        })
+    return result

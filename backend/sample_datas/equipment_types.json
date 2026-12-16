@@ -1,0 +1,3082 @@
+[
+  {
+    "category": "Electrical & Electronics",
+    "name": "Electrical Training Bench",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-001",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Electrical Engineering (Bachelor, Bielefeld). Electrical experiments; oscilloscopes and related measurement equipment. Student borrowing: Not stated. Source: HSBI Electrical Engineering and electronics labs (https://www.hsbi.de/ium/studium/labore/elektrotechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_electrical",
+      "source_title": "HSBI Electrical Engineering and electronics labs",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/elektrotechnik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "equipment-sample-001.png",
+    "is_active": true
+  },
+  {
+    "category": "Electrical & Electronics",
+    "name": "Real-Time Test Platform",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-002",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Electrical Engineering (Master, Bielefeld). Real-time system development and test equipment. Student borrowing: Not stated. Source: HSBI Electrical Engineering and electronics labs (https://www.hsbi.de/ium/studium/labore/elektrotechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Master, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_electrical",
+      "source_title": "HSBI Electrical Engineering and electronics labs",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/elektrotechnik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-002.png",
+    "is_active": true
+  },
+  {
+    "category": "Electrical & Electronics",
+    "name": "Power and Grid Test Bench",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-003",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Bielefeld. Programme mapping: Electrical Engineering (Bachelor, Bielefeld). Candidate list from the user-supplied standard; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-sample-003.png",
+    "is_active": true
+  },
+  {
+    "category": "Electrical & Electronics",
+    "name": "Microelectronics Workstation",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-004",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Electrical Engineering (Bachelor, Bielefeld). Oscilloscopes, function generators, supplies, microcontroller tools, PCB drilling and soldering. Student borrowing: Not stated. Source: HSBI Applied Microelectronics lab (https://www.hsbi.de/ium/studium/labore/angewandte-mikroelektronik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_microelectronics",
+      "source_title": "HSBI Applied Microelectronics lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/angewandte-mikroelektronik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-sample-004.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Digital Oscilloscope",
+    "manufacturer": "RIGOL",
+    "model_number": "DS1054Z",
+    "description": "Four-channel digital oscilloscope for measuring and observing electrical signals. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "channels": 4,
+      "bandwidth_mhz": 50,
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-ds1054z.png",
+    "is_active": true
+  },
+  {
+    "category": "Power Electronics & Drives",
+    "name": "Motor Test Bench",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-005",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Electrical Engineering (Bachelor, Bielefeld). Torque measurement, electric vehicles and controller development. Student borrowing: Not stated. Source: HSBI Power Electronics and Drives lab (https://www.hsbi.de/ium/studium/labore/leistungselektronik-und-antriebstechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_drives",
+      "source_title": "HSBI Power Electronics and Drives lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/leistungselektronik-und-antriebstechnik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": false,
+    "image_filename": "equipment-sample-005.png",
+    "is_active": true
+  },
+  {
+    "category": "Biotechnology & Bioprocess",
+    "name": "Bioreactor Systems",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-006",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Apparative Biotechnology (Bachelor, Bielefeld). Includes nine 2 L bioreactors, a 30 L stainless system and 25/200 L disposable bioreactors. Student borrowing: Not stated. Source: HSBI Apparative Biotechnology lab (https://www.hsbi.de/ium/studium/labore/apparative-biotechnologie).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Apparative Biotechnology (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_biotech",
+      "source_title": "HSBI Apparative Biotechnology lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/apparative-biotechnologie",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-sample-006.png",
+    "is_active": true
+  },
+  {
+    "category": "Laboratory Analysis",
+    "name": "Protein Analysis Systems",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-007",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Apparative Biotechnology (Bachelor, Bielefeld). Ultrafiltration, chromatography, HPLC, electrophoresis, UV/VIS and ELISA systems. Student borrowing: Not stated. Source: HSBI Apparative Biotechnology lab (https://www.hsbi.de/ium/studium/labore/apparative-biotechnologie).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Apparative Biotechnology (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_biotech",
+      "source_title": "HSBI Apparative Biotechnology lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/apparative-biotechnologie",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-007.png",
+    "is_active": true
+  },
+  {
+    "category": "Mechanical Manufacturing & Machine Tools",
+    "name": "CNC Machine Tools",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-008",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Mechanical Engineering (Bachelor, Bielefeld). Machine-tool teaching and CNC programming. Student borrowing: Not stated. Source: HSBI Machine Tools lab (https://www.hsbi.de/ium/studium/labore/werkzeugmaschinenlabor).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_machine_tools",
+      "source_title": "HSBI Machine Tools lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/werkzeugmaschinenlabor",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-sample-008.png",
+    "is_active": true
+  },
+  {
+    "category": "Mechanical Manufacturing & Machine Tools",
+    "name": "Mechanical Engineering Workshop",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-009",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Mechanical Engineering (Master, Bielefeld). Shared engineering lab facilities; not reserved exclusively for this programme. Student borrowing: Not stated. Source: HSBI IuM laboratory directory (https://www.hsbi.de/ium/labore).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Master, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_lab_directory",
+      "source_title": "HSBI IuM laboratory directory",
+      "source_url": "https://www.hsbi.de/ium/labore",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-sample-009.png",
+    "is_active": true
+  },
+  {
+    "category": "Mechanical Manufacturing & Machine Tools",
+    "name": "Plastics Processing Equipment",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-010",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Mechanical Engineering (Bachelor, Bielefeld). Processing equipment and precision press. Student borrowing: Not stated. Source: HSBI Plastics and Materials group (https://www.hsbi.de/incamsbi/forschungsgruppen/kunststofftechnik-und-werkstoffpruefung).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_plastics",
+      "source_title": "HSBI Plastics and Materials group",
+      "source_url": "https://www.hsbi.de/incamsbi/forschungsgruppen/kunststofftechnik-und-werkstoffpruefung",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": false,
+    "image_filename": "equipment-sample-010.png",
+    "is_active": true
+  },
+  {
+    "category": "Design & Rapid Prototyping",
+    "name": "CAD and Rapid Prototyping Workstations",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-011",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Mechanical Engineering (Bachelor, Bielefeld). CAD and rapid-prototype modelling. Student borrowing: Not stated. Source: HSBI CAD and Rapid Prototyping lab (https://www.hsbi.de/ium/studium/labore/cad-labor-/-rapid-prototyping).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_cad",
+      "source_title": "HSBI CAD and Rapid Prototyping lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/cad-labor-/-rapid-prototyping",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "equipment-sample-011.png",
+    "is_active": true
+  },
+  {
+    "category": "Design & Rapid Prototyping",
+    "name": "Wearable Systems Prototyping Kit",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-012",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: BioMechatronics (Master, Bielefeld). Prototyping resources for biomechatronic systems. Student borrowing: Not stated. Source: HSBI Biomechatronics and Embedded Systems lab (https://www.hsbi.de/ium/labore/biomechatronik-und-eingebettete-systeme).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "BioMechatronics (Master, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_biomech",
+      "source_title": "HSBI Biomechatronics and Embedded Systems lab",
+      "source_url": "https://www.hsbi.de/ium/labore/biomechatronik-und-eingebettete-systeme",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-012.png",
+    "is_active": true
+  },
+  {
+    "category": "Materials Testing & Metrology",
+    "name": "3D Measurement Equipment",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-013",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Bielefeld. Programme mapping: Mechanical Engineering (Bachelor, Bielefeld). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-sample-013.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "Automation Model Factory",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-014",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Mechatronics (Bachelor, Bielefeld). High-bay store, machining and transfer/assembly stations. Student borrowing: Not stated. Source: HSBI Automation and Control lab (https://www.hsbi.de/ium/studium/labore/automatisierungs-und-regelungstechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechatronics (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_automation",
+      "source_title": "HSBI Automation and Control lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/automatisierungs-und-regelungstechnik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-sample-014.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "PLC and Robotics Training Systems",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-015",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Bielefeld. Programme mapping: Mechatronics (Bachelor, Bielefeld). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechatronics (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": false,
+    "image_filename": "equipment-sample-015.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "Industrial Robotics Training Systems",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-016",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Mechatronics and Automation (Bachelor, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Mechatronics and Automation (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-sample-016.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "PLC and Fieldbus Training Kits",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-017",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Mechatronik/Automatisierung (Bachelor, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Mechatronik/Automatisierung (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-017.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "Automation Training Kits",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-018",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Applied Automation (Angewandte Automatisierung) (Master, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Applied Automation (Angewandte Automatisierung) (Master, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-sample-018.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "Robotics Development Kit",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-019",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: BioMechatronics (Master, Bielefeld). Robot experiments and project resources. Student borrowing: Not stated. Source: HSBI Robotics lab (https://www.hsbi.de/ium/studium/labore/laborbereich-physik-/-labor-lasertechnik-und-optoelektronik/robotik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "BioMechatronics (Master, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_robotics",
+      "source_title": "HSBI Robotics lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/laborbereich-physik-/-labor-lasertechnik-und-optoelektronik/robotik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-sample-019.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "Historical Automation Teaching Setup",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-020",
+    "description": "Mentioned in the HSBI historical 2013 report; not a current inventory confirmation. Campus: Gütersloh. Programme mapping: Wirtschaftsingenieurwesen (Bachelor, Gütersloh). 2013 report names the former programme as a user; current programme inventory not listed. Student borrowing: Not stated. Source: HSBI IuM annual report 2013, Gütersloh automation lab (https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31).",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Wirtschaftsingenieurwesen (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "historical_report",
+      "source_id": "src_gt_2013",
+      "source_title": "HSBI IuM annual report 2013, Gütersloh automation lab",
+      "source_url": "https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": false,
+    "image_filename": "equipment-sample-020.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "Automation and Control Training Equipment",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-021",
+    "description": "Mentioned in the HSBI historical 2013 report; not a current inventory confirmation. Campus: Gütersloh. Programme mapping: Applied Automation (Angewandte Automatisierung) (Master, Gütersloh). Historical context only; not a current asset register. Student borrowing: Not stated. Source: HSBI IuM annual report 2013, Gütersloh automation lab (https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31).",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Applied Automation (Angewandte Automatisierung) (Master, Gütersloh)"
+      ],
+      "verification_status": "historical_report",
+      "source_id": "src_gt_2013",
+      "source_title": "HSBI IuM annual report 2013, Gütersloh automation lab",
+      "source_url": "https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "equipment-sample-021.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "Industrial Communication Training Setup",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-022",
+    "description": "Mentioned in the HSBI historical 2013 report; not a current inventory confirmation. Campus: Gütersloh. Programme mapping: Mechatronik/Automatisierung (Bachelor, Gütersloh). 2013 report; not a current asset register. Student borrowing: Not stated. Source: HSBI IuM annual report 2013, Gütersloh automation lab (https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31).",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Mechatronik/Automatisierung (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "historical_report",
+      "source_id": "src_gt_2013",
+      "source_title": "HSBI IuM annual report 2013, Gütersloh automation lab",
+      "source_url": "https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-022.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "Automation and Communication Lab Setup",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-023",
+    "description": "Mentioned in the HSBI historical 2013 report; not a current inventory confirmation. Campus: Gütersloh. Programme mapping: Mechatronics and Automation (Bachelor, Gütersloh). 2013 report; not a current asset register. Student borrowing: Not stated. Source: HSBI IuM annual report 2013, Gütersloh automation lab (https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31).",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Mechatronics and Automation (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "historical_report",
+      "source_id": "src_gt_2013",
+      "source_title": "HSBI IuM annual report 2013, Gütersloh automation lab",
+      "source_url": "https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-sample-023.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "Historical Measurement and Automation Setup",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-024",
+    "description": "Mentioned in the HSBI historical 2013 report; not a current inventory confirmation. Campus: Gütersloh. Programme mapping: Industrial Engineering (Bachelor, Gütersloh). 2013 report; device models and current status not established. Student borrowing: Not stated. Source: HSBI IuM annual report 2013, Gütersloh automation lab (https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31).",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Industrial Engineering (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "historical_report",
+      "source_id": "src_gt_2013",
+      "source_title": "HSBI IuM annual report 2013, Gütersloh automation lab",
+      "source_url": "https://www.hsbi.de/media/fachbereiche/ingenieurwissenschaften-und-mathematik/dokumente/dekanat/jahresberichte/jahresbericht-2013-fhbi-ium-final-web.pdf#page=31",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-sample-024.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "Process Control Training Rig",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-025",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Mechatronics (Bachelor, Bielefeld). Control and automation teaching/project equipment. Student borrowing: Not stated. Source: HSBI Automation and Control lab (https://www.hsbi.de/ium/studium/labore/automatisierungs-und-regelungstechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechatronics (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_automation",
+      "source_title": "HSBI Automation and Control lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/automatisierungs-und-regelungstechnik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": false,
+    "image_filename": "equipment-sample-025.png",
+    "is_active": true
+  },
+  {
+    "category": "Renewable Energy & Photovoltaics",
+    "name": "Grid Simulation Equipment",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-026",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Bielefeld. Programme mapping: Renewable Energies (Bachelor, Bielefeld). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Renewable Energies (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-sample-026.png",
+    "is_active": true
+  },
+  {
+    "category": "Renewable Energy & Photovoltaics",
+    "name": "Photovoltaic Training Equipment",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-027",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Renewable Energies (Bachelor, Bielefeld). PV curve measurement and power/network analysis equipment. Student borrowing: Not stated. Source: HSBI Photovoltaics lab (https://www.hsbi.de/ium/studium/labore/photovoltaik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Renewable Energies (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_pv",
+      "source_title": "HSBI Photovoltaics lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/photovoltaik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-027.png",
+    "is_active": true
+  },
+  {
+    "category": "Energy Storage & Fuel Cells",
+    "name": "Energy Storage Test Systems",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-028",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Renewable Energies (Bachelor, Bielefeld). Electrochemical storage and conversion teaching/test equipment. Student borrowing: Not stated. Source: HSBI Electrical Storage and Fuel Cells lab (https://www.hsbi.de/ium/studium/labore/elektrische-energiespeicher-und-brennstoffzellen).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Renewable Energies (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_storage",
+      "source_title": "HSBI Electrical Storage and Fuel Cells lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/elektrische-energiespeicher-und-brennstoffzellen",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-sample-028.png",
+    "is_active": true
+  },
+  {
+    "category": "Computational Engineering & Simulation",
+    "name": "CFD Simulation Workstations",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-029",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Computational Engineering (Master, Bielefeld). Numerical flow simulation and project workstations. Student borrowing: Not stated. Source: HSBI Numerical Fluid Mechanics lab (https://www.hsbi.de/ium/studium/labore/numerische-stroemungsmechanik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Computational Engineering (Master, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_cfd",
+      "source_title": "HSBI Numerical Fluid Mechanics lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/numerische-stroemungsmechanik",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-sample-029.png",
+    "is_active": true
+  },
+  {
+    "category": "Computational Engineering & Simulation",
+    "name": "Software Development Test Workstations",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-030",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Bielefeld. Programme mapping: Applied Informatics (Bachelor, Bielefeld). Candidate list; HSBI equipment inventory not published for this listing. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Applied Informatics (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": false,
+    "image_filename": "equipment-sample-030.png",
+    "is_active": true
+  },
+  {
+    "category": "Computational Engineering & Simulation",
+    "name": "Mobile Device Test Workstations",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-031",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Software Engineering (Bachelor, Gütersloh). Candidate list; no current public programme-specific inventory identified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Software Engineering (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "equipment-sample-031.png",
+    "is_active": true
+  },
+  {
+    "category": "Production & Logistics",
+    "name": "ERP and Lean Simulation Workstations",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-032",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Wirtschaftsingenieurwesen (Bachelor, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Wirtschaftsingenieurwesen (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-032.png",
+    "is_active": true
+  },
+  {
+    "category": "Production & Logistics",
+    "name": "RFID and Factory Simulation System",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-033",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Wirtschaftsingenieurwesen (Master, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Wirtschaftsingenieurwesen (Master, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-sample-033.png",
+    "is_active": true
+  },
+  {
+    "category": "Production & Logistics",
+    "name": "Learning Factory Equipment",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-034",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Industrial Engineering (Bachelor, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Industrial Engineering (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-sample-034.png",
+    "is_active": true
+  },
+  {
+    "category": "Production & Logistics",
+    "name": "RFID and Production Training Setup",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-035",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Bielefeld. Programme mapping: Wirtschaftsingenieurwesen (Bachelor, Bielefeld). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Wirtschaftsingenieurwesen (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": false,
+    "image_filename": "equipment-sample-035.png",
+    "is_active": true
+  },
+  {
+    "category": "Production & Logistics",
+    "name": "Material Flow Simulation Software",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-036",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Wirtschaftsingenieurwesen (Bachelor, Bielefeld). Simulation of manufacturing, transport and business processes. Student borrowing: Not stated. Source: HSBI Material Flow Simulation lab (https://www.hsbi.de/ium/studium/labore/materialfluss-simulation).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Wirtschaftsingenieurwesen (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_material_flow",
+      "source_title": "HSBI Material Flow Simulation lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/materialfluss-simulation",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "equipment-sample-036.png",
+    "is_active": true
+  },
+  {
+    "category": "Production & Logistics",
+    "name": "Material Flow Simulation System",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-037",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: Industrial Engineering (Master, Bielefeld). Shared simulation and operations facilities. Student borrowing: Not stated. Source: HSBI Material Flow Simulation lab (https://www.hsbi.de/ium/studium/labore/materialfluss-simulation).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Industrial Engineering (Master, Bielefeld)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_material_flow",
+      "source_title": "HSBI Material Flow Simulation lab",
+      "source_url": "https://www.hsbi.de/ium/studium/labore/materialfluss-simulation",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-sample-037.png",
+    "is_active": true
+  },
+  {
+    "category": "Digital Technologies & Communications",
+    "name": "IoT and FPGA Development Kits",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-038",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Digital Technologies (Bachelor, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Digital Technologies (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-sample-038.png",
+    "is_active": true
+  },
+  {
+    "category": "Digital Technologies & Communications",
+    "name": "Digital Systems Development Setup",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-039",
+    "description": "Suggestion from the user-supplied reference guide; not verified as HSBI equipment. Campus: Gütersloh. Programme mapping: Digital Technologies (Master, Gütersloh). Candidate list; HSBI ownership not verified. Student borrowing: Not stated.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Digital Technologies (Master, Gütersloh)"
+      ],
+      "verification_status": "guide_suggestion",
+      "source_id": "src_reference_guide",
+      "source_title": "University Laboratory Equipment Standard - Germany (user-supplied)",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-sample-039.png",
+    "is_active": true
+  },
+  {
+    "category": "Digital Technologies & Communications",
+    "name": "Robotics and 3D Printing Workshop",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-040",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Gütersloh. Programme mapping: Digital Technologies (Bachelor, Gütersloh). HSBI lists this for an outreach workshop; degree-course access not confirmed. Student borrowing: Not stated. Source: HSBI experiMINT DiGiTal workshop, Gütersloh (https://www.hsbi.de/guetersloh/experimint-digital/das-labor).",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Digital Technologies (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_gt_workshop",
+      "source_title": "HSBI experiMINT DiGiTal workshop, Gütersloh",
+      "source_url": "https://www.hsbi.de/guetersloh/experimint-digital/das-labor",
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 10,
+    "requires_training": true,
+    "image_filename": "equipment-sample-040.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "AV Adapter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-041",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: not specified. General media loan, not specialist engineering equipment. Student borrowing: Yes; student loan; usually one working day. Source: HSBI Media Technology device-loan rules (https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_borrow",
+      "source_title": "HSBI Media Technology device-loan rules",
+      "source_url": "https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik",
+      "student_borrowing": "Yes; student loan; usually one working day",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "equipment-sample-041.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Cordless Presenter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-042",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: not specified. General media loan, not specialist engineering equipment. Student borrowing: Yes; student loan; usually one working day. Source: HSBI Media Technology device-loan rules (https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_borrow",
+      "source_title": "HSBI Media Technology device-loan rules",
+      "source_url": "https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik",
+      "student_borrowing": "Yes; student loan; usually one working day",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "equipment-sample-042.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Handheld Event Microphone",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-043",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: not specified. General media loan, not specialist engineering equipment. Student borrowing: Yes; event use; usually one working day. Source: HSBI Media Technology device-loan rules (https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_borrow",
+      "source_title": "HSBI Media Technology device-loan rules",
+      "source_url": "https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik",
+      "student_borrowing": "Yes; event use; usually one working day",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "equipment-sample-043.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Notebook",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-044",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: not specified. General media loan, not specialist engineering equipment. Student borrowing: Yes; student loan; usually one working day. Source: HSBI Media Technology device-loan rules (https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_borrow",
+      "source_title": "HSBI Media Technology device-loan rules",
+      "source_url": "https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik",
+      "student_borrowing": "Yes; student loan; usually one working day",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "equipment-sample-044.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Projector",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-045",
+    "description": "Listed on an HSBI public page; quantity/model and current availability may not be specified. Campus: Bielefeld. Programme mapping: not specified. General media loan, not specialist engineering equipment. Student borrowing: Yes; student loan; usually one working day. Source: HSBI Media Technology device-loan rules (https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik).",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "hsbi_listed",
+      "source_id": "src_borrow",
+      "source_title": "HSBI Media Technology device-loan rules",
+      "source_url": "https://www.hsbi.de/dvz/it-services/medienbereitstellung/ausleihe-von-geraeten-der-medientechnik",
+      "student_borrowing": "Yes; student loan; usually one working day",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "equipment-sample-045.png",
+    "is_active": true
+  },
+  {
+    "category": "Electrical & Electronics",
+    "name": "Programmable Bench Power Supply",
+    "manufacturer": "Keysight",
+    "model_number": "DEMO-001",
+    "description": "Synthetic demonstration inventory record for programmable bench power supply. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-demo-001.png",
+    "is_active": true
+  },
+  {
+    "category": "Electrical & Electronics",
+    "name": "Soldering and Rework Station",
+    "manufacturer": "Weller",
+    "model_number": "DEMO-002",
+    "description": "Synthetic demonstration inventory record for soldering and rework station. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-demo-002.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Precision Digital Multimeter",
+    "manufacturer": "Fluke",
+    "model_number": "DEMO-003",
+    "description": "Synthetic demonstration inventory record for precision digital multimeter. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-demo-003.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Multi-Channel Data Acquisition Unit",
+    "manufacturer": "National Instruments",
+    "model_number": "DEMO-004",
+    "description": "Synthetic demonstration inventory record for multi-channel data acquisition unit. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-004.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Thermal Imaging Camera",
+    "manufacturer": "Flir",
+    "model_number": "DEMO-005",
+    "description": "Synthetic demonstration inventory record for thermal imaging camera. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-demo-005.png",
+    "is_active": true
+  },
+  {
+    "category": "Power Electronics & Drives",
+    "name": "Three-Phase Inverter Training Rig",
+    "manufacturer": "Lucas-Nuelle",
+    "model_number": "DEMO-006",
+    "description": "Synthetic demonstration inventory record for three-phase inverter training rig. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-006.png",
+    "is_active": true
+  },
+  {
+    "category": "Power Electronics & Drives",
+    "name": "Servo Drive and Motor Trainer",
+    "manufacturer": "Siemens",
+    "model_number": "DEMO-007",
+    "description": "Synthetic demonstration inventory record for servo drive and motor trainer. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-007.png",
+    "is_active": true
+  },
+  {
+    "category": "Biotechnology & Bioprocess",
+    "name": "Laboratory Centrifuge",
+    "manufacturer": "Eppendorf",
+    "model_number": "DEMO-008",
+    "description": "Synthetic demonstration inventory record for laboratory centrifuge. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-demo-008.png",
+    "is_active": true
+  },
+  {
+    "category": "Biotechnology & Bioprocess",
+    "name": "Temperature-Controlled Incubator",
+    "manufacturer": "Memmert",
+    "model_number": "DEMO-009",
+    "description": "Synthetic demonstration inventory record for temperature-controlled incubator. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-009.png",
+    "is_active": true
+  },
+  {
+    "category": "Laboratory Analysis",
+    "name": "UV-Visible Spectrophotometer",
+    "manufacturer": "Shimadzu",
+    "model_number": "DEMO-010",
+    "description": "Synthetic demonstration inventory record for uv-visible spectrophotometer. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-demo-010.png",
+    "is_active": true
+  },
+  {
+    "category": "Laboratory Analysis",
+    "name": "Analytical Precision Balance",
+    "manufacturer": "Mettler Toledo",
+    "model_number": "DEMO-011",
+    "description": "Synthetic demonstration inventory record for analytical precision balance. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-demo-011.png",
+    "is_active": true
+  },
+  {
+    "category": "Mechanical Manufacturing & Machine Tools",
+    "name": "CNC Milling Training Machine",
+    "manufacturer": "DMG Mori",
+    "model_number": "DEMO-012",
+    "description": "Synthetic demonstration inventory record for cnc milling training machine. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-012.png",
+    "is_active": true
+  },
+  {
+    "category": "Mechanical Manufacturing & Machine Tools",
+    "name": "Laser Cutting Workstation",
+    "manufacturer": "Trotec",
+    "model_number": "DEMO-013",
+    "description": "Synthetic demonstration inventory record for laser cutting workstation. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-013.png",
+    "is_active": true
+  },
+  {
+    "category": "Design & Rapid Prototyping",
+    "name": "FDM 3D Printer",
+    "manufacturer": "Prusa",
+    "model_number": "DEMO-014",
+    "description": "Synthetic demonstration inventory record for fdm 3d printer. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-demo-014.png",
+    "is_active": true
+  },
+  {
+    "category": "Design & Rapid Prototyping",
+    "name": "Industrial 3D Scanner",
+    "manufacturer": "Artec",
+    "model_number": "DEMO-015",
+    "description": "Synthetic demonstration inventory record for industrial 3d scanner. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-demo-015.png",
+    "is_active": true
+  },
+  {
+    "category": "Materials Testing & Metrology",
+    "name": "Universal Materials Testing Machine",
+    "manufacturer": "ZwickRoell",
+    "model_number": "DEMO-016",
+    "description": "Synthetic demonstration inventory record for universal materials testing machine. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-016.png",
+    "is_active": true
+  },
+  {
+    "category": "Materials Testing & Metrology",
+    "name": "Rockwell Hardness Tester",
+    "manufacturer": "ZwickRoell",
+    "model_number": "DEMO-017",
+    "description": "Synthetic demonstration inventory record for rockwell hardness tester. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-demo-017.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "Collaborative Robot Training Cell",
+    "manufacturer": "Universal Robots",
+    "model_number": "DEMO-018",
+    "description": "Synthetic demonstration inventory record for collaborative robot training cell. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-018.png",
+    "is_active": true
+  },
+  {
+    "category": "Automation & Robotics",
+    "name": "Machine Vision Inspection Station",
+    "manufacturer": "Cognex",
+    "model_number": "DEMO-019",
+    "description": "Synthetic demonstration inventory record for machine vision inspection station. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-019.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "PLC and HMI Training Panel",
+    "manufacturer": "Siemens",
+    "model_number": "DEMO-020",
+    "description": "Synthetic demonstration inventory record for plc and hmi training panel. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-020.png",
+    "is_active": true
+  },
+  {
+    "category": "Control & Embedded Systems",
+    "name": "Embedded Systems Development Kit",
+    "manufacturer": "STMicroelectronics",
+    "model_number": "DEMO-021",
+    "description": "Synthetic demonstration inventory record for embedded systems development kit. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "equipment-demo-021.png",
+    "is_active": true
+  },
+  {
+    "category": "Renewable Energy & Photovoltaics",
+    "name": "Solar PV Array Simulator",
+    "manufacturer": "Chroma",
+    "model_number": "DEMO-022",
+    "description": "Synthetic demonstration inventory record for solar pv array simulator. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-022.png",
+    "is_active": true
+  },
+  {
+    "category": "Energy Storage & Fuel Cells",
+    "name": "Battery Cycle Test System",
+    "manufacturer": "Arbin",
+    "model_number": "DEMO-023",
+    "description": "Synthetic demonstration inventory record for battery cycle test system. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-023.png",
+    "is_active": true
+  },
+  {
+    "category": "Computational Engineering & Simulation",
+    "name": "GPU Simulation Workstation",
+    "manufacturer": "Dell",
+    "model_number": "DEMO-024",
+    "description": "Synthetic demonstration inventory record for gpu simulation workstation. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Gütersloh",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "equipment-demo-024.png",
+    "is_active": true
+  },
+  {
+    "category": "Production & Logistics",
+    "name": "Autonomous Mobile Robot Training Set",
+    "manufacturer": "MiR",
+    "model_number": "DEMO-025",
+    "description": "Synthetic demonstration inventory record for autonomous mobile robot training set. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-025.png",
+    "is_active": true
+  },
+  {
+    "category": "Digital Technologies & Communications",
+    "name": "Software Defined Radio Workstation",
+    "manufacturer": "Ettus",
+    "model_number": "DEMO-026",
+    "description": "Synthetic demonstration inventory record for software defined radio workstation. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Gütersloh",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-026.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "4K Video Camera Kit",
+    "manufacturer": "Sony",
+    "model_number": "DEMO-027",
+    "description": "Synthetic demonstration inventory record for 4k video camera kit. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Gütersloh",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-demo-027.png",
+    "is_active": true
+  },
+  {
+    "category": "Optics & Photonics",
+    "name": "Optical Experiment Breadboard",
+    "manufacturer": "Thorlabs",
+    "model_number": "DEMO-028",
+    "description": "Synthetic demonstration inventory record for optical experiment breadboard. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-demo-028.png",
+    "is_active": true
+  },
+  {
+    "category": "Optics & Photonics",
+    "name": "Laser Interferometry Teaching Set",
+    "manufacturer": "Thorlabs",
+    "model_number": "DEMO-029",
+    "description": "Synthetic demonstration inventory record for laser interferometry teaching set. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "equipment-demo-029.png",
+    "is_active": true
+  },
+  {
+    "category": "Environmental & Chemical Analysis",
+    "name": "Water Quality Multi-Parameter Meter",
+    "manufacturer": "Hach",
+    "model_number": "DEMO-030",
+    "description": "Synthetic demonstration inventory record for water quality multi-parameter meter. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-demo-030.png",
+    "is_active": true
+  },
+  {
+    "category": "Environmental & Chemical Analysis",
+    "name": "Gas Chromatography Teaching Unit",
+    "manufacturer": "Agilent",
+    "model_number": "DEMO-031",
+    "description": "Synthetic demonstration inventory record for gas chromatography teaching unit. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-031.png",
+    "is_active": true
+  },
+  {
+    "category": "Acoustics & Audio Engineering",
+    "name": "Acoustic Measurement Microphone Kit",
+    "manufacturer": "Brüel & Kjær",
+    "model_number": "DEMO-032",
+    "description": "Synthetic demonstration inventory record for acoustic measurement microphone kit. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Gütersloh",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-demo-032.png",
+    "is_active": true
+  },
+  {
+    "category": "Acoustics & Audio Engineering",
+    "name": "Audio Spectrum Analyzer",
+    "manufacturer": "NTi Audio",
+    "model_number": "DEMO-033",
+    "description": "Synthetic demonstration inventory record for audio spectrum analyzer. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Gütersloh",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "equipment-demo-033.png",
+    "is_active": true
+  },
+  {
+    "category": "Civil & Structural Engineering",
+    "name": "Concrete Compression Testing Machine",
+    "manufacturer": "Controls",
+    "model_number": "DEMO-034",
+    "description": "Synthetic demonstration inventory record for concrete compression testing machine. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "equipment-demo-034.png",
+    "is_active": true
+  },
+  {
+    "category": "Civil & Structural Engineering",
+    "name": "Structural Vibration Demonstrator",
+    "manufacturer": "GUNT",
+    "model_number": "DEMO-035",
+    "description": "Synthetic demonstration inventory record for structural vibration demonstrator. It is included to exercise catalogue, reservation, return and maintenance workflows; it is not a verified university asset.",
+    "specs": {
+      "verification_status": "synthetic_demo",
+      "source_id": "src_synthetic_demo",
+      "source_title": "Synthetic university demonstration dataset",
+      "source_url": null,
+      "campus": "Bielefeld",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "equipment-demo-035.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Microscope",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-046",
+    "description": "Light microscope for viewing cells and tissue samples. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "microscope.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Centrifuge",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-047",
+    "description": "Benchtop centrifuge for separating blood and other samples. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "centrifuge.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Pipette Set",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-048",
+    "description": "Adjustable pipettes for measuring small liquid volumes. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "pipette-set.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Incubator",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-049",
+    "description": "Temperature-controlled incubator for growing cultures. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "incubator.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Autoclave",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-050",
+    "description": "Steam steriliser for laboratory instruments and glassware. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": true,
+    "image_filename": "autoclave.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Blood Analyzer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-051",
+    "description": "Analyzer for basic blood cell counts using practice samples. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "blood-analyzer.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Glucose Meter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-052",
+    "description": "Handheld meter for measuring glucose levels. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "glucose-meter.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "PCR Machine",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-053",
+    "description": "Thermal cycler for copying DNA samples. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "pcr-machine.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "pH Meter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-054",
+    "description": "Meter for measuring the acidity of solutions. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "ph-meter.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Lab Balance",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-055",
+    "description": "Precision balance for weighing small samples. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "lab-balance.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Vortex Mixer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-056",
+    "description": "Compact mixer for shaking sample tubes. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "vortex-mixer.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Spectrophotometer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-057",
+    "description": "Instrument for measuring light absorption of liquid samples. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "spectrophotometer.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Laboratory",
+    "name": "Sample Fridge",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-058",
+    "description": "Refrigerator for storing laboratory samples. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "sample-fridge.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Blood Pressure Monitor",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-059",
+    "description": "Cuff monitor for measuring blood pressure and pulse. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "blood-pressure-monitor.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Stethoscope",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-060",
+    "description": "Stethoscope for listening to heart and lung sounds. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "stethoscope.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Thermometer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-061",
+    "description": "Digital infrared thermometer. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "thermometer.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Pulse Oximeter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-062",
+    "description": "Fingertip device for measuring oxygen saturation. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "pulse-oximeter.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "ECG Machine",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-063",
+    "description": "Machine for recording heart signals during training. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "ecg-machine.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Defibrillator Trainer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-064",
+    "description": "Training defibrillator that delivers no shock. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "defibrillator-trainer.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "CPR Manikin",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-065",
+    "description": "Practice manikin for chest compressions and rescue breaths. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "cpr-manikin.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Ultrasound Scanner",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-066",
+    "description": "Portable ultrasound scanner for imaging practice. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": true,
+    "image_filename": "ultrasound-scanner.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Infusion Pump",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-067",
+    "description": "Pump for practising controlled fluid delivery without patients. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "infusion-pump.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Hospital Bed",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-068",
+    "description": "Adjustable care bed for patient-handling practice. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": true,
+    "image_filename": "hospital-bed.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Wheelchair",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-069",
+    "description": "Manual wheelchair for mobility and care training. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "wheelchair.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Patient Lift",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-070",
+    "description": "Mobile lift for practising safe patient transfers. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": true,
+    "image_filename": "patient-lift.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Injection Trainer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-071",
+    "description": "Practice arm for injections and blood draws. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": false,
+    "image_filename": "injection-trainer.png",
+    "is_active": true
+  },
+  {
+    "category": "Medical Training & Care",
+    "name": "Anatomy Model",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-072",
+    "description": "Removable-part model of the human body. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "anatomy-model.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Multimeter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-073",
+    "description": "Handheld meter for voltage, current and resistance. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "multimeter.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Function Generator",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-074",
+    "description": "Signal source for sine, square and triangle waveforms. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "function-generator.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Bench Power Supply",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-075",
+    "description": "Adjustable DC power supply. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "bench-power-supply.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Logic Analyzer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-076",
+    "description": "Instrument for recording digital signals. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "logic-analyzer.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Clamp Meter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-077",
+    "description": "Meter for measuring current without opening the circuit. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "clamp-meter.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "Spectrum Analyzer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-078",
+    "description": "Instrument for viewing signals by frequency. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "spectrum-analyzer.png",
+    "is_active": true
+  },
+  {
+    "category": "Measurement & Instrumentation",
+    "name": "LCR Meter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-079",
+    "description": "Meter for inductance, capacitance and resistance. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "lcr-meter.png",
+    "is_active": true
+  },
+  {
+    "category": "Power Electronics & Drives",
+    "name": "Power Analyzer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-080",
+    "description": "Instrument for measuring electrical power and efficiency. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "power-analyzer.png",
+    "is_active": true
+  },
+  {
+    "category": "Power Electronics & Drives",
+    "name": "Motor Drive Kit",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-081",
+    "description": "Inverter and motor set for speed control exercises. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Electrical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": true,
+    "image_filename": "motor-drive-kit.png",
+    "is_active": true
+  },
+  {
+    "category": "Materials Testing & Metrology",
+    "name": "Digital Caliper",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-082",
+    "description": "Caliper for length and diameter measurement. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "digital-caliper.png",
+    "is_active": true
+  },
+  {
+    "category": "Materials Testing & Metrology",
+    "name": "Micrometer",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-083",
+    "description": "Gauge for precise thickness measurement. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "micrometer.png",
+    "is_active": true
+  },
+  {
+    "category": "Materials Testing & Metrology",
+    "name": "Hardness Tester",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-084",
+    "description": "Tester for measuring material hardness. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": true,
+    "image_filename": "hardness-tester.png",
+    "is_active": true
+  },
+  {
+    "category": "Materials Testing & Metrology",
+    "name": "Tensile Tester",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-085",
+    "description": "Machine for measuring strength under tension. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": true,
+    "image_filename": "tensile-tester.png",
+    "is_active": true
+  },
+  {
+    "category": "Design & Rapid Prototyping",
+    "name": "3D Scanner",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-086",
+    "description": "Scanner for creating 3D models of objects. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 5,
+    "requires_training": true,
+    "image_filename": "3d-scanner.png",
+    "is_active": true
+  },
+  {
+    "category": "Design & Rapid Prototyping",
+    "name": "Laser Cutter",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-087",
+    "description": "Enclosed cutter for flat sheet materials. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": true,
+    "image_filename": "laser-cutter.png",
+    "is_active": true
+  },
+  {
+    "category": "Design & Rapid Prototyping",
+    "name": "Drawing Tablet",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-088",
+    "description": "Pen tablet for sketching and design work. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [
+        "Mechanical Engineering (Bachelor, Bielefeld)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 7,
+    "requires_training": false,
+    "image_filename": "drawing-tablet.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Camera",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-089",
+    "description": "Digital camera for photos and video. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "camera.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Tripod",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-090",
+    "description": "Adjustable tripod for cameras. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "tripod.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Video Light",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-091",
+    "description": "Portable LED light for recording. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "video-light.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Webcam",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-092",
+    "description": "USB camera for video calls and recordings. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "webcam.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Headset",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-093",
+    "description": "Headset with microphone. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "headset.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Speaker",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-094",
+    "description": "Portable speaker for presentations. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "speaker.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Tablet",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-095",
+    "description": "Tablet computer for study and presentations. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "tablet.png",
+    "is_active": true
+  },
+  {
+    "category": "General Media Equipment",
+    "name": "Extension Cord",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-096",
+    "description": "Multi-socket power extension cable. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Bielefeld"
+      ],
+      "programmes": [],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 1,
+    "requires_training": false,
+    "image_filename": "extension-cord.png",
+    "is_active": true
+  },
+  {
+    "category": "Digital Technologies & Communications",
+    "name": "Arduino Kit",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-097",
+    "description": "Microcontroller starter kit with sensors. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Digital Technologies (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "arduino-kit.png",
+    "is_active": true
+  },
+  {
+    "category": "Digital Technologies & Communications",
+    "name": "Raspberry Pi Kit",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-098",
+    "description": "Single-board computer kit. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Digital Technologies (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 14,
+    "requires_training": false,
+    "image_filename": "raspberry-pi-kit.png",
+    "is_active": true
+  },
+  {
+    "category": "Digital Technologies & Communications",
+    "name": "VR Headset",
+    "manufacturer": "Not published in source",
+    "model_number": "SAMPLE-099",
+    "description": "Virtual reality headset with controllers. This is a synthetic demonstration asset, not a verified HSBI inventory record.",
+    "specs": {
+      "campuses": [
+        "Gütersloh"
+      ],
+      "programmes": [
+        "Digital Technologies (Bachelor, Gütersloh)"
+      ],
+      "verification_status": "sample_equipment",
+      "source_id": "src_demo",
+      "source_title": "Synthetic project demonstration data",
+      "source_url": null,
+      "student_borrowing": "Not stated",
+      "sample_policy_values": "demo_only_not_verified"
+    },
+    "default_loan_days": 3,
+    "requires_training": false,
+    "image_filename": "vr-headset.png",
+    "is_active": true
+  }
+]

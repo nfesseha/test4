@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180" role="img" aria-labelledby="title desc">
+<title id="title">LabReserve</title><desc id="desc">A geometric laboratory flask emblem beside the LabReserve name</desc>
+<g transform="translate(8 10)">
+  <rect x="0" y="0" width="150" height="150" rx="34" fill="#187b78"/>
+  <path d="M58 25h34v9l-7 9v20l30 48c7 12-1 25-15 25H50c-14 0-22-13-15-25l30-48V43l-7-9z" fill="#f5f7f2" stroke="#f5f7f2" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M56 96h38l14 23c2 4 0 8-5 8H47c-5 0-7-4-5-8z" fill="#e2a35f"/>
+  <path d="M64 87c9-7 17 7 27 0" fill="none" stroke="#187b78" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="51" cy="79" r="4" fill="#187b78"/><circle cx="103" cy="75" r="3" fill="#187b78"/>
+  <path d="M106 27l9-9m-4 18 13-3" stroke="#e2a35f" stroke-width="5" stroke-linecap="round"/>
+</g>
+<text x="184" y="91" fill="#187b78" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="650" letter-spacing="-3">Lab</text>
+<text x="298" y="91" fill="#203238" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="780" letter-spacing="-3">Reserve</text>
+<text x="188" y="125" fill="#687b7b" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3.1">UNIVERSITY LABORATORY</text>
+<text x="188" y="147" fill="#687b7b" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3.1">EQUIPMENT BOOKING</text>
+</svg>

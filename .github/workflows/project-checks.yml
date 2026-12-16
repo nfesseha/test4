@@ -1,0 +1,161 @@
+name: Project checks
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install backend dependencies
+        run: uv sync --frozen
+        working-directory: backend
+      - name: Run backend tests
+        run: uv run pytest
+        working-directory: backend
+
+  frontend:
+    name: Frontend syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: frontend/uv.lock
+      - name: Install frontend dependencies
+        run: uv sync --frozen
+        working-directory: frontend
+      - name: Compile frontend Python files
+        run: uv run python -m compileall -q .
+        working-directory: frontend
+
+  sample-data:
+    name: Fresh database population and import
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ci-test-secret
+      MANAGER_SETUP_SECRET: ci-test-setup-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install backend dependencies
+        run: uv sync --frozen
+        working-directory: backend
+      - name: Start backend
+        run: |
+          uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/labreserve-api.log 2>&1 &
+          for attempt in $(seq 1 45); do
+            if curl --silent --fail http://127.0.0.1:8000/setup/status > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/labreserve-api.log
+          exit 1
+        working-directory: backend
+      - name: Populate a fresh database
+        run: uv run python ingest.py
+        working-directory: backend
+      - name: Verify imported workflows and rerun population
+        run: |
+          uv run python - <<'PY'
+          import httpx
+
+          with httpx.Client(base_url="http://127.0.0.1:8000", timeout=30) as client:
+              login = client.post("/auth/login", json={
+                  "email": "manager@demo.example",
+                  "password": "ManagerPass123!",
+              })
+              assert login.status_code == 200, login.text
+              headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+              expected = {
+                  "/categories": 20,
+                  "/laboratories": 6,
+                  "/study-programs": 20,
+                  "/equipment-types": 81,
+                  "/equipment-units": 243,
+                  "/students": 80,
+                  "/reservations": 1,
+                  "/loans": 1,
+                  "/fines": 1,
+                  "/repair-tickets": 1,
+                  "/restock-requests": 1,
+              }
+              for path, count in expected.items():
+                  response = client.get(path, headers=headers)
+                  assert response.status_code == 200, f"{path}: {response.text}"
+                  actual = len(response.json())
+                  assert actual == count, f"{path}: expected {count}, got {actual}"
+
+              users = client.get("/users", headers=headers)
+              assert users.status_code == 200, users.text
+              assert len(users.json()) == 97  # one manager + 96 sample accounts
+          PY
+          printf '%s\n' 'manager@demo.example' 'ManagerPass123!' | uv run python ingest.py
+          uv run python - <<'PY'
+          import httpx
+
+          with httpx.Client(base_url="http://127.0.0.1:8000", timeout=30) as client:
+              session = client.post("/auth/login", json={
+                  "email": "manager@demo.example",
+                  "password": "ManagerPass123!",
+              }).json()
+              headers = {"Authorization": f"Bearer {session['access_token']}"}
+              for path, count in {
+                  "/equipment-types": 81,
+                  "/equipment-units": 243,
+                  "/students": 80,
+                  "/reservations": 1,
+                  "/loans": 1,
+                  "/fines": 1,
+                  "/repair-tickets": 1,
+                  "/restock-requests": 1,
+              }.items():
+                  response = client.get(path, headers=headers)
+                  assert response.status_code == 200, f"{path}: {response.text}"
+                  assert len(response.json()) == count, f"{path} was not idempotent"
+          PY
+        working-directory: backend
+      - name: Install frontend runtime
+        run: |
+          uv python install 3.13
+          uv sync --python 3.13 --frozen
+        working-directory: frontend
+      - name: Start frontend
+        run: |
+          PORT=8080 API_URL=http://127.0.0.1:8000 uv run --python 3.13 python main.py > /tmp/labreserve-frontend.log 2>&1 &
+          for attempt in $(seq 1 45); do
+            if curl --silent --fail http://127.0.0.1:8080 > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/labreserve-frontend.log
+          exit 1
+        working-directory: frontend
+      - name: Install browser test package
+        run: uv run --python 3.13 --with playwright python -m playwright install chromium
+        working-directory: frontend
+      - name: Test role navigation and tab session isolation
+        run: uv run --python 3.13 --with playwright python tests/e2e_role_sessions.py
+        working-directory: frontend
