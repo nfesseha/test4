@@ -13,10 +13,10 @@ STATUS_NAMES = {
     "fulfilled": "Fulfilled", "proposed": "Awaiting decision",
 }
 STATUS_COLORS = {
-    "available": ("#365F7A", "#E8F0F5"),
-    "approved": ("#365F7A", "#E8F0F5"),
-    "active": ("#365F7A", "#E8F0F5"),
-    "paid": ("#365F7A", "#E8F0F5"), "fulfilled": ("#365F7A", "#E8F0F5"),
+    "available": ("#235843", "#E1F0E4"),
+    "approved": ("#235843", "#E1F0E4"),
+    "active": ("#235843", "#E1F0E4"),
+    "paid": ("#235843", "#E1F0E4"), "fulfilled": ("#235843", "#E1F0E4"),
     "pending": ("#8A5A18", "#F8EEDC"),
     "unpaid": ("#8A5A18", "#F8EEDC"),
     "proposed": ("#8A5A18", "#F8EEDC"),

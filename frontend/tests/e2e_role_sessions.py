@@ -18,7 +18,11 @@ def sign_in(page, email, password=DEMO_PASSWORD):
     page.locator('input[type="email"]').fill(email)
     page.locator('input[type="password"]').fill(password)
     page.get_by_role("button", name="Sign in").click()
-    expect(page.get_by_text("Dashboard", exact=True).first).to_be_visible(timeout=30_000)
+    expect(page.get_by_role("heading", name="Welcome", exact=False)).to_be_visible(timeout=30_000)
+    expect(page.locator(".dashboard-hero")).to_have_css("background-color", "rgb(20, 59, 50)")
+    expect(page.locator(".metric-grid")).to_have_css("display", "grid", timeout=30_000)
+    expect(page.locator(".sidebar-nav")).to_have_css("overflow-y", "auto")
+    expect(page.locator(".workspace")).to_have_css("display", "flex")
 
 
 def visible(page, label):
@@ -50,6 +54,7 @@ def main():
 
         student.get_by_text("Equipment", exact=True).click()
         expect(student.get_by_text("Reserve", exact=True).first).to_be_visible(timeout=30_000)
+        expect(student.locator(".catalogue-grid")).to_have_css("display", "grid")
         assert student.get_by_text("Unit #", exact=False).count() == 0
 
         # Exercise the profile photo picker and upload flow.

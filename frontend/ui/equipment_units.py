@@ -520,10 +520,10 @@ async def equipment_units_page(
                 with ui.element("article").classes("catalogue-card"):
                     equipment_media(item.get("image_path"), item.get("category_name"))
                     with ui.element("div").classes("catalogue-body"):
-                        with ui.row().classes("w-full items-center justify-between"):
+                        with ui.row().classes("catalogue-meta w-full items-center no-wrap justify-between"):
                             status_pill("available" if available else "unavailable")
-                            if item.get("category_name"):
-                                ui.label(item["category_name"]).classes("record-meta")
+                            if category_name := item.get("category_name"):
+                                ui.label(category_name).classes("catalogue-category").tooltip(category_name)
                         with ui.element("h2").classes("record-title"):
                             ui.label(item["name"])
                         ui.label(f'ID #{item["type_id"]} · {item.get("model_number") or "No model"}').classes("record-meta")

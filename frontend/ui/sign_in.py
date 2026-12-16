@@ -30,14 +30,14 @@ def sign_in():
                 ui.label(
                     "A shared place to find equipment, request reservations and manage laboratory resources."
                 ).classes("auth-aside-copy")
-            ui.label("UNIVERSITY LABORATORY EQUIPMENT BOOKING").classes("auth-aside-foot")
 
         with ui.column().classes("auth-main"):
             with ui.column().classes("auth-card"):
                 ui.image("/workspace-media/labreserve-logo.svg").classes("auth-mobile-logo").props(
                     'alt="LabReserve"'
                 )
-                ui.label("Welcome back").classes("auth-title")
+                with ui.element("h1").classes("auth-title"):
+                    ui.label("Sign in")
                 ui.label("Sign in to your university account.").classes("auth-subtitle")
 
                 if app.storage.tab.pop("signed_out", False):
@@ -66,11 +66,11 @@ def sign_in():
                         ).classes("auth-forget")
 
                 email = ui.input("University email address").props(
-                    "type=email autocomplete=username autocapitalize=none spellcheck=false"
+                    "outlined type=email autocomplete=username autocapitalize=none spellcheck=false"
                 ).classes("w-full")
                 password = ui.input(
                     "Password", password=True, password_toggle_button=True,
-                ).props("autocomplete=current-password").classes("w-full")
+                ).props("outlined autocomplete=current-password").classes("w-full")
 
                 feedback = ui.label().classes("text-negative").props("role=alert")
                 feedback.set_visibility(False)
@@ -122,6 +122,6 @@ def sign_in():
 
                 button = ui.button("Sign in", on_click=submit).props(
                     "unelevated no-caps"
-                ).classes("w-full")
+                ).classes("auth-submit w-full")
                 email.on("keydown.enter", submit)
                 password.on("keydown.enter", submit)

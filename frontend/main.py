@@ -26,7 +26,7 @@ if media.is_dir():
 @ui.page("/")
 async def index(request: Request, qr: str | None = None):
     ui.add_head_html(f"<style>{STYLE}</style>")
-    ui.colors(primary="#216455")
+    ui.colors(primary="#1b604e")
 
     with ui.row().classes("fixed inset-0 items-center justify-center gap-3") as loading:
         ui.spinner("dots", size="2em")
@@ -107,7 +107,6 @@ async def index(request: Request, qr: str | None = None):
             ui.image("/workspace-media/labreserve-logo.svg").classes("app-header-logo").props(
                 'alt="LabReserve — University laboratories"'
             )
-            ui.element("div").classes("header-divider")
             current_page = ui.label(initial_page).classes("header-page").props('aria-live="polite"')
         with ui.row().classes("items-center no-wrap gap-3"):
             with ui.avatar(size="34px").classes("header-avatar"):
@@ -122,7 +121,7 @@ async def index(request: Request, qr: str | None = None):
 
     with ui.left_drawer(bordered=True).props(":breakpoint=900 :width=236").classes("app-drawer") as drawer:
         with ui.element("div").classes("brand"):
-            ui.image("/workspace-media/labreserve-logo.svg").classes("brand-logo").props(
+            ui.image("/workspace-media/labreserve-logo-inverse.svg").classes("brand-logo").props(
                 'alt="LabReserve — University laboratories"'
             )
 
@@ -161,8 +160,8 @@ async def index(request: Request, qr: str | None = None):
 
     with ui.column().classes("workspace workspace-student" if user.get("role") == "student" else "workspace workspace-staff").props('role="main" aria-label="Workspace content"'):
         if user.get("must_change_password"):
-            with ui.row().classes("w-full items-center gap-3 rounded-lg bg-amber-1 p-3 text-amber-10"):
-                ui.icon("warning")
+            with ui.row().classes("account-notice w-full items-center"):
+                ui.icon("lock_outline", size="18px")
                 ui.label("Please change your temporary password.")
                 ui.button("Change password", on_click=lambda: open_page("My profile")).props("flat no-caps")
         await body(initial_page, scanned_label=qr)

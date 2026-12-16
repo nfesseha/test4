@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from nicegui import ui
 
 from .api import call, is_role
-from .components import empty_state, equipment_media, heading, status_pill
+from .components import empty_state, equipment_media, status_pill
 from .navigation import pages
 from .pages import record_cards
 
@@ -44,23 +44,30 @@ def inventory_overview(totals, total):
                         f"width:{count / total * 100:.2f}%;background:{color}"
                     ).tooltip(f"{label}: {count:,}")
         with ui.row().classes("inventory-legend w-full"):
-            for label, key, _ in states:
-                ui.label(f"{label} · {totals.get(key, 0):,}").classes("record-meta")
+            for label, key, color in states:
+                with ui.row().classes("items-center gap-1"):
+                    ui.element("span").classes("inventory-swatch").style(f"background:{color}")
+                    ui.label(f"{label} · {totals.get(key, 0):,}").classes("record-meta")
 
 
 @ui.refreshable
 async def dashboard(open_page, first_name=None):
     student, manager, maintenance = (is_role(role) for role in ("student", "manager", "maint"))
-    with ui.row().classes("dashboard-heading w-full items-center justify-between"):
-        intro = (
-            "Find equipment and keep track of your requests." if student else
-            "Review repair work and keep equipment ready." if maintenance else
-            "Review equipment, reservations and laboratory operations."
-        )
-        heading(f"Welcome, {first_name}" if first_name else "Dashboard", intro)
-        with ui.row().classes("items-center gap-2"):
-            ui.label(datetime.now(ZoneInfo("Europe/Berlin")).strftime("%A, %d %B %Y")).classes("dashboard-clock")
-            ui.button(icon="refresh", on_click=dashboard.refresh).props('flat round aria-label="Refresh dashboard"')
+    description = (
+        "Find equipment and manage your reservations and loans." if student else
+        "Review repair tickets and track equipment that needs attention." if maintenance else
+        "Track reservations, equipment availability, and lab operations."
+    )
+    destination, action = ("Repairs", "Open repair queue") if maintenance else ("Equipment", "Browse equipment")
+    with ui.element("section").classes("dashboard-hero"):
+        with ui.column().classes("hero-content"):
+            with ui.element("h1").classes("hero-title"):
+                ui.label(f"Welcome, {first_name}" if first_name else "Your lab workspace")
+            ui.label(description).classes("hero-copy")
+            ui.button(action, icon="east", on_click=lambda: open_page(destination)).props("unelevated no-caps").classes("hero-action")
+        with ui.row().classes("hero-tools items-center no-wrap"):
+            ui.label(datetime.now(ZoneInfo("Europe/Berlin")).strftime("%a, %d %b %Y")).classes("dashboard-clock")
+            ui.button(icon="refresh", on_click=dashboard.refresh).props('flat round dense aria-label="Refresh dashboard"')
 
     with ui.row().classes("items-center gap-2").props('role="status"') as loading:
         ui.spinner(size="sm")
@@ -94,7 +101,7 @@ async def dashboard(open_page, first_name=None):
     with ui.element("section").classes(operations_class):
         if not student and counts["equipment"]:
             inventory_overview(summary["inventory"], counts["equipment"])
-        with ui.element("div").classes("dashboard-queue-column"):
+        with ui.element("section").classes("dashboard-queue-panel"):
             queue_page = "Repairs" if maintenance else "Reservations"
             with ui.row().classes("w-full items-center justify-between"):
                 with ui.element("h2").classes("section-title"):
@@ -102,7 +109,7 @@ async def dashboard(open_page, first_name=None):
                 ui.button("View all", icon="east", on_click=lambda: open_page(queue_page)).props("flat no-caps")
             if summary["queue"]:
                 icon, path, _, actions = pages()[queue_page]
-                record_cards(summary["queue"], path, icon, actions, dashboard.refresh)
+                record_cards(summary["queue"], path, icon, actions, dashboard.refresh, compact=True)
             else:
                 empty_state("verified" if maintenance else "event_available", "You're all caught up",
                             "New repair tickets will appear here." if maintenance else "Upcoming reservations will appear here.")

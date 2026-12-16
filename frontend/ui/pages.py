@@ -83,7 +83,7 @@ def record_fields(row, path):
     ]
 
 
-def record_cards(rows, path, icon, actions, refresh):
+def record_cards(rows, path, icon, actions, refresh, *, compact=False):
     singular = RECORDS[path][1]
 
     def show_detail(row, title, status, fields):
@@ -103,7 +103,14 @@ def record_cards(rows, path, icon, actions, refresh):
                 ui.button("Close", on_click=dialog.close).props("flat no-caps")
         dialog.open()
 
+    def detail_button(row, title, status, fields):
+        has_actions = any(visible(row) for _, _, _, visible in actions)
+        ui.button("Review" if has_actions else "Details", icon="east",
+                  on_click=lambda: show_detail(row, title, status, fields)).props("flat no-caps")
+
     grid_class = "collection-grid collection-grid-large" if path in ("/reservations", "/loans", "/fines") else "collection-grid"
+    if compact:
+        grid_class = "queue-list"
     with ui.element("div").classes(grid_class):
         for record in rows:
             row = {**record, "id": pk(record, path)}
@@ -113,6 +120,22 @@ def record_cards(rows, path, icon, actions, refresh):
             if not is_role("student"):
                 context.append(("Borrower", row.get("student_name")))
             fields = record_fields(row, path)
+            if compact:
+                with ui.element("article").classes("queue-item"):
+                    with ui.element("div").classes("record-icon"):
+                        ui.icon(icon)
+                    with ui.column().classes("queue-information gap-1"):
+                        ui.label(title).classes("record-title")
+                        if path == "/reservations":
+                            caption = " · ".join(filter(None, (row.get("student_name") if not is_role("student") else None,
+                                                               calendar(row.get("pickup_date")))))
+                        else:
+                            caption = row.get("laboratory_name")
+                        if caption:
+                            ui.label(caption).classes("record-meta")
+                    status_pill(status)
+                    detail_button(row, title, status, context + fields)
+                continue
             with ui.element("article").classes("record-card"):
                 if path in ("/reservations", "/loans"):
                     equipment_media(row.get("equipment_image_path"), row.get("category_name"))
@@ -134,12 +157,7 @@ def record_cards(rows, path, icon, actions, refresh):
                         if value is not None:
                             ui.label(f"{label} · {value}").classes("record-meta record-summary")
                 with ui.element("div").classes("record-footer"):
-                    has_actions = any(visible(row) for _, _, _, visible in actions)
-                    ui.button(
-                        "Review" if has_actions else "Details", icon="east",
-                        on_click=lambda item=row, name=title, state=status, facts=context + fields:
-                            show_detail(item, name, state, facts),
-                    ).props("flat no-caps")
+                    detail_button(row, title, status, context + fields)
 
 
 STATUSES = {
