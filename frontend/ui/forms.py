@@ -247,6 +247,7 @@ async def form(method: str, template: str, title: str, *, ids=None, row=None, do
             fields.append(("body", name, resolve(doc, schema), required))
 
     inputs = {}
+    user_photo = None
     with record_dialog("form-card") as dialog:
         ui.label(title).classes("section-title")
         for where, name, schema, required in fields:
@@ -347,6 +348,15 @@ async def form(method: str, template: str, title: str, *, ids=None, row=None, do
                 role_input.on_value_change(apply_role)
             apply_role()
 
+        if user_create:
+            ui.label("Profile picture (optional)").classes("profile-help")
+
+            def stage_user_photo(selection):
+                nonlocal user_photo
+                user_photo = selection
+
+            file_picker("Choose a picture", IMAGE_ACCEPT, IMAGE_LIMIT, stage_user_photo)
+
         submitting = False
 
         async def submit():
@@ -410,14 +420,25 @@ async def form(method: str, template: str, title: str, *, ids=None, row=None, do
             submitting = True
             button.props("loading")
             try:
-                ok, _ = await call(method, url, **kwargs)
+                ok, result = await call(method, url, **kwargs)
                 if ok:
+                    photo_ok = True
+                    if user_create and user_photo:
+                        photo_ok, _ = await send_upload(
+                            f"/users/{result['user_id']}/photo", *user_photo,
+                        )
                     dialog.close()
-                    ui.notify("Reservation requested" if reservation_create else "Changes saved", type="positive")
+                    if user_create:
+                        ui.notify(
+                            "User created" if photo_ok else "User created, but the profile picture could not be uploaded",
+                            type="positive" if photo_ok else "warning",
+                        )
+                    else:
+                        ui.notify("Reservation requested" if reservation_create else "Changes saved", type="positive")
                     if done:
-                        result = done()
-                        if hasattr(result, "__await__"):
-                            await result
+                        refreshed = done()
+                        if hasattr(refreshed, "__await__"):
+                            await refreshed
             finally:
                 submitting = False
                 if not button.is_deleted:
