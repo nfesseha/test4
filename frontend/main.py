@@ -101,8 +101,12 @@ async def index(request: Request, qr: str | None = None):
             ui.button("Sign out", on_click=logout).props("unelevated no-caps")
 
     with ui.header().classes("app-header items-center justify-between"):
-        with ui.row().classes("items-center no-wrap gap-2"):
+        with ui.row().classes("items-center no-wrap gap-3"):
             ui.button(icon="menu", on_click=lambda: drawer.toggle()).props('flat round aria-label="Toggle navigation"')
+            ui.image("/workspace-media/labreserve-logo.svg").classes("app-header-logo").props(
+                'alt="LabReserve — University laboratories"'
+            )
+            ui.element("div").classes("header-divider")
             current_page = ui.label(initial_page).classes("header-page").props('aria-live="polite"')
         with ui.row().classes("items-center no-wrap gap-3"):
             with ui.avatar(size="34px").classes("header-avatar"):
