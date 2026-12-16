@@ -83,7 +83,8 @@ async def dashboard(open_page, first_name=None):
     counts = summary["metrics"]
     loan_page = "My loans" if student else "Loans"
     with ui.element("section").classes("metric-grid").props('aria-label="Workspace metrics"'):
-        metric("Equipment units", "science", counts["equipment"], lambda: open_page("Equipment"))
+        if not student:
+            metric("Equipment units", "science", counts["equipment"], lambda: open_page("Equipment"))
         if maintenance:
             metric("Pending repairs", "build", counts["pending_repairs"], lambda: open_page("Repairs", "pending"))
             metric("Awaiting approval", "verified", counts["repaired"], lambda: open_page("Repairs", "repaired"))
